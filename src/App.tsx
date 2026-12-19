@@ -22,6 +22,7 @@ import QrModal from './components/QrModal';
 import GuestJoinView from './components/GuestJoinView';
 import RaceScreen from './components/RaceScreen';
 import LobbyView from './components/LobbyView';
+import PenguinMascot from './components/PenguinMascot';
 import { ToolbarButtons } from './components/ToolbarButtons';
 
 type Tab = 'lobby' | 'setup' | 'history';
@@ -372,6 +373,9 @@ function HostApp() {
           onStart={startRace}
         />
       )}
+
+      {/* Chú chim cánh cụt dễ thương đi qua lại ở góc dưới màn hình chính */}
+      <PenguinMascot />
     </div>
   );
 }

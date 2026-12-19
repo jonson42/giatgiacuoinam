@@ -140,3 +140,110 @@ body {
   background: rgba(18, 32, 72, 0.45);
   border-radius: 8px;
 }
+
+/* Chú chim cánh cụt lắc lư đi qua lại ở góc dưới màn hình chính */
+@keyframes penguin-patrol {
+  0% {
+    transform: translateX(16px);
+  }
+  45% {
+    transform: translateX(min(420px, calc(100vw - 110px)));
+  }
+  50% {
+    transform: translateX(min(420px, calc(100vw - 110px)));
+  }
+  95% {
+    transform: translateX(16px);
+  }
+  100% {
+    transform: translateX(16px);
+  }
+}
+
+@keyframes penguin-flip {
+  0%,
+  46% {
+    transform: scaleX(1);
+  }
+  50%,
+  96% {
+    transform: scaleX(-1);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes penguin-waddle {
+  0%,
+  100% {
+    transform: rotate(-7deg) translateY(0);
+  }
+  50% {
+    transform: rotate(7deg) translateY(-3px);
+  }
+}
+
+@keyframes penguin-blink {
+  0%,
+  92%,
+  100% {
+    transform: scaleY(1);
+  }
+  95% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes penguin-wing {
+  0%,
+  100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-10deg);
+  }
+}
+
+.penguin-track {
+  animation: penguin-patrol 14s ease-in-out infinite;
+}
+
+.penguin-face {
+  animation: penguin-flip 14s steps(1) infinite;
+}
+
+.penguin-bubble {
+  transform: translateX(-50%);
+}
+
+.penguin-waddle {
+  animation: penguin-waddle 0.52s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+.penguin-eyes {
+  animation: penguin-blink 4s infinite;
+  transform-origin: 40px 29px;
+}
+
+.penguin-wing-l {
+  animation: penguin-wing 0.52s ease-in-out infinite;
+  transform-origin: 20px 46px;
+}
+
+.penguin-wing-r {
+  animation: penguin-wing 0.52s ease-in-out infinite reverse;
+  transform-origin: 60px 46px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .penguin-track,
+  .penguin-face,
+  .penguin-waddle,
+  .penguin-eyes,
+  .penguin-wing-l,
+  .penguin-wing-r {
+    animation: none;
+  }
+}
