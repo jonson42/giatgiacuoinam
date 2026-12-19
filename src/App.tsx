@@ -5,11 +5,15 @@ import { parseEntries } from './lib/parse';
 import { usePersisted, winnersOf } from './lib/storage';
 import { sfx } from './lib/audio';
 import ImportPanel from './components/ImportPanel';
-import SetupPanel from './components/SetupPanel';
+import { ConfigCard, PrizesCard } from './components/SetupPanel';
 import HistoryPanel from './components/HistoryPanel';
 import ScanPanel from './components/ScanPanel';
 import RaceScreen from './components/RaceScreen';
+import LobbyView from './components/LobbyView';
 import { ToolbarButtons } from './components/ToolbarButtons';
+
+type Tab = 'lobby' | 'setup' | 'history';
+type SetupSub = 'racers' | 'prizes';
 
 export default function App() {
   const [raw, setRaw] = usePersisted<string>('raw', '');
@@ -17,7 +21,9 @@ export default function App() {
   const [config, setConfig] = usePersisted<Config>('config', DEFAULT_CONFIG);
   const [history, setHistory] = usePersisted<RaceRecord[]>('history', []);
   const [muted, setMuted] = usePersisted<boolean>('muted', false);
-  const [view, setView] = useState<'setup' | 'race'>('setup');
+  const [view, setView] = useState<'home' | 'race'>('home');
+  const [tab, setTab] = useState<Tab>('lobby');
+  const [setupSub, setSetupSub] = useState<SetupSub>('racers');
 
   useEffect(() => sfx.setMuted(muted), [muted]);
 
@@ -49,8 +55,15 @@ export default function App() {
   const markAbsent = (id: string, code: string) =>
     setHistory((h) => h.map((x) => (x.id === id && !x.absent.includes(code) ? { ...x, absent: [...x.absent, code] } : x)));
 
-  const currentPrize = prizes.find((p) => p.id === config.currentPrizeId) ?? prizes[0];
-  const totalWinners = prizes.reduce((s, p) => s + p.count, 0);
+  const startRace = () => {
+    sfx.unlock();
+    setView('race');
+  };
+
+  const openSetup = (sub: SetupSub = 'racers') => {
+    setSetupSub(sub);
+    setTab('setup');
+  };
 
   if (view === 'race') {
     return (
@@ -65,44 +78,122 @@ export default function App() {
         onSave={saveRecord}
         onDelete={deleteRecord}
         onAbsent={markAbsent}
-        onExit={() => setView('setup')}
+        onExit={(target) => {
+          setView('home');
+          if (target) setTab(target);
+        }}
       />
     );
   }
 
+  const tabs: { id: Tab; label: string; badge?: number }[] = [
+    { id: 'lobby', label: '🎮 Sảnh chờ' },
+    { id: 'setup', label: '⚙️ Setup' },
+    { id: 'history', label: '📜 Lịch sử', badge: history.length },
+  ];
+
   return (
-    <div className="mx-auto max-w-7xl p-4 md:p-6">
-      <header className="mb-5 flex flex-wrap items-center gap-3">
-        <h1 className="font-display text-3xl text-[#1b1340] drop-shadow-[3px_3px_0_#fff] md:text-5xl">⛵ VƯỢT BIỂN LEO HẢI ĐĂNG 🗼</h1>
-        <div className="ml-auto flex flex-wrap gap-2">
+    <div className="mx-auto flex min-h-screen max-w-6xl flex-col p-4 md:p-5">
+      {/* Header gọn gàng + thanh chuyển tab */}
+      <header className="mb-4 flex flex-wrap items-center gap-3">
+        <button
+          onClick={() => setTab('lobby')}
+          className="text-left font-display text-2xl text-[#1b1340] drop-shadow-[3px_3px_0_#fff] transition hover:scale-[1.01] md:text-3xl"
+        >
+          ⛵ VƯỢT BIỂN LEO HẢI ĐĂNG 🗼
+        </button>
+
+        <div className="ml-auto flex flex-wrap items-center gap-2">
           <ToolbarButtons muted={muted} setMuted={setMuted} />
         </div>
       </header>
 
-      <div className="grid gap-5 lg:grid-cols-3">
-        <div className="flex flex-col gap-5">
-          <ImportPanel raw={raw} setRaw={setRaw} parsed={parsed} remaining={pool.length} />
-          <ScanPanel onScan={addCode} total={parsed.entries.length} />
+      {/* Thanh Tab điều hướng chính */}
+      <nav className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-4 border-[#1b1340] bg-white/90 p-2 shadow-[5px_5px_0_#1b1340] backdrop-blur">
+        <div className="flex flex-wrap gap-2">
+          {tabs.map((t) => (
+            <button
+              key={t.id}
+              onClick={() => setTab(t.id)}
+              className={`btn !rounded-xl !px-4 !py-1.5 text-sm md:text-base ${
+                tab === t.id ? 'btn-primary' : '!border-[#1b1340]/20 bg-slate-50 !shadow-none hover:bg-slate-100'
+              }`}
+            >
+              <span>{t.label}</span>
+              {t.badge != null && t.badge > 0 && (
+                <span
+                  className={`rounded-full px-1.5 py-0.5 text-xs font-bold leading-none ${
+                    tab === t.id ? 'bg-white text-pink-600' : 'bg-[#1b1340] text-white'
+                  }`}
+                >
+                  {t.badge}
+                </span>
+              )}
+            </button>
+          ))}
         </div>
-        <SetupPanel prizes={prizes} setPrizes={setPrizes} config={config} setConfig={setConfig} history={history} poolSize={pool.length} />
-        <HistoryPanel history={history} onDelete={deleteRecord} onClear={() => setHistory([])} />
-      </div>
 
-      <div className="mt-6 flex flex-col items-center gap-2">
-        <button
-          className="btn btn-primary animate-floaty !rounded-3xl !px-10 !py-4 font-display text-2xl"
-          disabled={pool.length === 0 || prizes.length === 0}
-          onClick={() => {
-            sfx.unlock();
-            setView('race');
-          }}
-        >
-          🚦 VÀO ĐƯỜNG ĐUA
-        </button>
-        <p className="text-sm font-semibold text-[#1b1340]">
-          {prizes.length === 0 ? 'Hãy thêm giải thưởng' : config.raceMode === 'combined' ? `Một chặng chia ${prizes.length} giải · ${totalWinners} người nhận quà` : `Chặng tiếp theo: ${currentPrize?.name} (Top ${currentPrize?.count})`} · Dữ liệu tự lưu trong trình duyệt · Phím Space để xuất phát / đua tiếp
-        </p>
-      </div>
+        {/* Nút vào đua nhanh khi đang ở tab Setup hoặc Lịch sử */}
+        {tab !== 'lobby' && (
+          <button
+            className="btn btn-green !px-4 !py-1.5 text-sm md:text-base"
+            disabled={pool.length === 0 || prizes.length === 0}
+            onClick={startRace}
+          >
+            🚦 Vào đường đua ({pool.length})
+          </button>
+        )}
+      </nav>
+
+      {/* Nội dung theo tab */}
+      <main className="flex-1">
+        {tab === 'lobby' && (
+          <LobbyView
+            prizes={prizes}
+            config={config}
+            totalEntries={parsed.entries.length}
+            poolSize={pool.length}
+            onStart={startRace}
+            onOpenSetup={openSetup}
+          />
+        )}
+
+        {tab === 'setup' && (
+          <div className="flex flex-col gap-4">
+            {/* Sub-tabs trong Setup */}
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                onClick={() => setSetupSub('racers')}
+                className={`btn !rounded-xl text-sm ${setupSub === 'racers' ? 'btn-yellow' : 'bg-white/90'}`}
+              >
+                👥 Tay đua & Quét Barcode ({parsed.entries.length})
+              </button>
+              <button
+                onClick={() => setSetupSub('prizes')}
+                className={`btn !rounded-xl text-sm ${setupSub === 'prizes' ? 'btn-yellow' : 'bg-white/90'}`}
+              >
+                🏆 Giải thưởng & Cấu hình đua ({prizes.length})
+              </button>
+            </div>
+
+            {setupSub === 'racers' ? (
+              <div className="grid gap-5 lg:grid-cols-2">
+                <ImportPanel raw={raw} setRaw={setRaw} parsed={parsed} remaining={pool.length} />
+                <ScanPanel onScan={addCode} total={parsed.entries.length} />
+              </div>
+            ) : (
+              <div className="grid gap-5 lg:grid-cols-2">
+                <PrizesCard prizes={prizes} setPrizes={setPrizes} config={config} setConfig={setConfig} history={history} />
+                <ConfigCard config={config} setConfig={setConfig} poolSize={pool.length} />
+              </div>
+            )}
+          </div>
+        )}
+
+        {tab === 'history' && (
+          <HistoryPanel history={history} onDelete={deleteRecord} onClear={() => setHistory([])} />
+        )}
+      </main>
     </div>
   );
 }

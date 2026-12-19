@@ -11,44 +11,72 @@ interface Props {
 export default function HistoryPanel({ history, onDelete, onClear }: Props) {
   return (
     <section className="card">
-      <h2 className="card-title">📜 Lịch sử & kết quả</h2>
-      <div className="mb-3 flex flex-wrap gap-2">
-        <button className="btn btn-green" disabled={!history.length} onClick={() => downloadCsv(history)}>
-          ⬇️ Xuất CSV
-        </button>
-        <button
-          className="btn btn-red"
-          disabled={!history.length}
-          onClick={() => confirm('Xóa toàn bộ lịch sử trúng giải? Mọi người sẽ trở lại pool.') && onClear()}
-        >
-          🧹 Xóa lịch sử
-        </button>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 className="card-title !mb-0">📜 Lịch sử & kết quả trúng thưởng</h2>
+          <p className="text-sm text-slate-600">
+            Đã lưu tự động <b>{history.length}</b> chặng đua trên trình duyệt (F5 không mất dữ liệu).
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button className="btn btn-green" disabled={!history.length} onClick={() => downloadCsv(history)}>
+            ⬇️ Xuất file CSV
+          </button>
+          <button
+            className="btn btn-red"
+            disabled={!history.length}
+            onClick={() => confirm('Xóa toàn bộ lịch sử trúng giải? Mọi người sẽ trở lại pool.') && onClear()}
+          >
+            🧹 Xóa lịch sử
+          </button>
+        </div>
       </div>
-      {!history.length && <p className="text-sm text-slate-500">Chưa có chặng đua nào. Ra khơi thôi! ⛵</p>}
-      <div className="scroll-thin flex max-h-[420px] flex-col gap-2 overflow-auto pr-1">
-        {[...history].reverse().map((h) => (
-          <div key={h.id} className="rounded-xl border-[3px] border-[#1b1340] bg-[#fffbeb] p-2">
-            <div className="flex items-center justify-between gap-2">
-              <div className="font-bold">Chặng {h.index}</div>
-              <button className="text-sm font-bold text-red-500 hover:underline" onClick={() => confirm('Hoàn tác (xóa) chặng này?') && onDelete(h.id)}>
-                ↩ Hoàn tác
-              </button>
+
+      {!history.length ? (
+        <div className="rounded-2xl border-[3px] border-dashed border-[#1b1340]/30 bg-slate-50 py-14 text-center">
+          <div className="mb-2 text-5xl">⛵</div>
+          <p className="font-bold text-slate-700">Chưa có chặng đua nào</p>
+          <p className="text-sm text-slate-500">Vào Sảnh chờ và bấm “Bắt đầu vượt biển” để tìm chủ nhân của các phần quà nhé!</p>
+        </div>
+      ) : (
+        <div className="grid gap-4 md:grid-cols-2">
+          {[...history].reverse().map((h) => (
+            <div key={h.id} className="rounded-2xl border-[3px] border-[#1b1340] bg-[#fffbeb] p-4 shadow-[4px_4px_0_#1b1340]">
+              <div className="mb-2 flex items-center justify-between gap-2 border-b-2 border-[#1b1340]/15 pb-2">
+                <div>
+                  <span className="font-display text-lg">Chặng {h.index}</span>
+                  <span className="ml-2 text-xs font-medium text-slate-500">{new Date(h.ts).toLocaleString('vi-VN')}</span>
+                </div>
+                <button
+                  className="rounded-lg px-2 py-0.5 text-sm font-bold text-red-600 hover:bg-red-100"
+                  onClick={() => confirm('Hoàn tác (xóa) chặng này?') && onDelete(h.id)}
+                >
+                  ↩ Hoàn tác
+                </button>
+              </div>
+              <ul className="space-y-1.5 text-sm">
+                {awardsOf(h).map((a) => (
+                  <li key={a.row.code} className="flex flex-wrap items-baseline gap-1.5 rounded-lg bg-white/80 px-2.5 py-1 border border-[#1b1340]/15">
+                    <span>{a.tier.icon}</span>
+                    <b>{a.tier.name}{a.tier.count > 1 ? ` #${a.tierRank}` : ''}</b>
+                    <span className="font-mono font-bold text-pink-600">{a.row.code}</span>
+                    <span>
+                      {a.row.name ?? ''}
+                      {a.row.dept ? ` (${a.row.dept})` : ''}
+                    </span>
+                    <span className="ml-auto text-xs font-semibold text-emerald-700">→ {a.tier.gift}</span>
+                  </li>
+                ))}
+              </ul>
+              {h.absent.length > 0 && (
+                <div className="mt-2 text-xs font-semibold text-amber-800">
+                  Vắng mặt: {h.absent.join(', ')}
+                </div>
+              )}
             </div>
-            <ul className="mt-1 text-sm">
-              {awardsOf(h).map((a) => (
-                <li key={a.row.code}>
-                  {a.tier.icon} <b>{a.tier.name}</b>
-                  {a.tier.count > 1 ? ` #${a.tierRank}` : ''} · {a.row.code}
-                  {a.row.name ? ` – ${a.row.name}` : ''}
-                  {a.row.dept ? ` (${a.row.dept})` : ''} <i className="text-slate-500">→ {a.tier.gift}</i>
-                </li>
-              ))}
-            </ul>
-            {h.absent.length > 0 && <div className="mt-1 text-xs text-slate-500">Vắng mặt: {h.absent.join(', ')}</div>}
-            <div className="text-xs text-slate-400">{new Date(h.ts).toLocaleString('vi-VN')}</div>
-          </div>
-        ))}
-      </div>
+          ))}
+        </div>
+      )}
     </section>
   );
 }

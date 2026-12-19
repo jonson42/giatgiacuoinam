@@ -33,7 +33,7 @@ interface Props {
   onSave: (r: RaceRecord) => void;
   onDelete: (id: string) => void;
   onAbsent: (id: string, code: string) => void;
-  onExit: () => void;
+  onExit: (tab?: 'lobby' | 'setup' | 'history') => void;
 }
 
 export default function RaceScreen(props: Props) {
@@ -260,8 +260,8 @@ export default function RaceScreen(props: Props) {
         </div>
         <div className="ml-auto flex gap-2 text-[#1b1340]">
           <ToolbarButtons muted={muted} setMuted={setMuted} />
-          <button className="btn" onClick={onExit} disabled={phase === 'countdown' || phase === 'racing'}>
-            ⚙️ Cài đặt
+          <button className="btn" onClick={() => onExit('setup')} disabled={phase === 'countdown' || phase === 'racing'}>
+            ⚙️ Setup
           </button>
         </div>
       </div>
@@ -451,7 +451,8 @@ export default function RaceScreen(props: Props) {
             <div className="flex flex-wrap justify-center gap-3 text-[#1b1340]">
               <button className="btn btn-red" onClick={undo}>↩ Hoàn tác lượt này</button>
               <button className="btn" onClick={() => setOverlay(false)}>👀 Xem đường đua</button>
-              <button className="btn" onClick={onExit}>⚙️ Cài đặt & lịch sử</button>
+              <button className="btn" onClick={() => onExit('history')}>📜 Xem lịch sử</button>
+              <button className="btn" onClick={() => onExit('setup')}>⚙️ Setup</button>
               <button className="btn btn-primary !px-6 !py-2 text-lg" onClick={next}>
                 ▶ Đua lượt tiếp theo (Space)
               </button>
