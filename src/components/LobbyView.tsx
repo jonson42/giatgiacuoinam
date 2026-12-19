@@ -67,13 +67,14 @@ export default function LobbyView({
         </span>
       </div>
 
-      {/* Tiêu đề chính trắng + vàng nổi bật */}
-      <div className="max-w-5xl px-2">
-        <h2 className="font-display text-2xl leading-tight tracking-wide text-white md:text-4xl lg:text-[2.65rem]">
-          <span className="hero-title-shadow">VƯỢT BIỂN CẢ • </span>
-          <span className="hero-gold-text">LEO ĐỈNH HẢI ĐĂNG</span>
-          <span className="hero-title-shadow"> • </span>
-          <span className="hero-gold-text">ÔM TRỌN GIẢI THƯỞNG!</span>
+      {/* Tiêu đề chính trắng + vàng nổi bật, giãn dòng & chữ thoáng cho dấu tiếng Việt */}
+      <div className="max-w-6xl px-2">
+        <h2 className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-display text-2xl leading-[1.45] tracking-[0.06em] text-white [word-spacing:0.12em] md:text-3xl lg:text-[2.3rem]">
+          <span className="hero-title-shadow whitespace-nowrap">VƯỢT BIỂN CẢ</span>
+          <span className="hero-title-shadow hidden opacity-80 sm:inline">•</span>
+          <span className="hero-gold-text whitespace-nowrap">LEO ĐỈNH HẢI ĐĂNG</span>
+          <span className="hero-title-shadow hidden opacity-80 sm:inline">•</span>
+          <span className="hero-gold-text whitespace-nowrap">ÔM TRỌN GIẢI THƯỞNG!</span>
         </h2>
 
         <div className="mt-2 flex items-center justify-center gap-3 text-sm font-semibold italic text-white/95 drop-shadow-[0_2px_4px_rgba(8,22,66,0.7)] md:text-base">
