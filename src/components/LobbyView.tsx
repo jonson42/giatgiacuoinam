@@ -68,7 +68,7 @@ export default function LobbyView({
       </div>
 
       {/* Tiêu đề chính trắng + vàng nổi bật, giãn dòng & chữ thoáng cho dấu tiếng Việt */}
-      <div className="max-w-6xl px-2">
+      <div className="max-w-6xl px-2 pt-2">
         <h2 className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-display text-2xl leading-[1.45] tracking-[0.06em] text-white [word-spacing:0.12em] md:text-3xl lg:text-[2.3rem]">
           <span className="hero-title-shadow whitespace-nowrap">VƯỢT BIỂN CẢ</span>
           <span className="hero-title-shadow hidden opacity-80 sm:inline">•</span>
@@ -77,7 +77,7 @@ export default function LobbyView({
           <span className="hero-gold-text whitespace-nowrap">ÔM TRỌN GIẢI THƯỞNG!</span>
         </h2>
 
-        <div className="mt-2 flex items-center justify-center gap-3 text-sm font-semibold italic text-white/95 drop-shadow-[0_2px_4px_rgba(8,22,66,0.7)] md:text-base">
+        <div className="mt-4 flex items-center justify-center gap-3 text-sm font-semibold italic text-white/95 drop-shadow-[0_2px_4px_rgba(8,22,66,0.7)] md:text-base">
           <span className="hidden h-[2px] w-14 rounded-full bg-gradient-to-r from-transparent to-white/90 sm:block" />
           <span>
             {prizes.length === 0
