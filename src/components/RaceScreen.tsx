@@ -180,7 +180,15 @@ export default function RaceScreen(props: Props) {
           }
           if (eng.done) finish();
         }
-        rendererRef.current.draw(ctx, w, h, eng, dt, ph === 'racing' || ph === 'finished');
+        rendererRef.current.draw(
+          ctx,
+          w,
+          h,
+          eng,
+          dt,
+          ph === 'racing' || ph === 'finished',
+          latest.current.props.config.uiSkin ?? 'ocean',
+        );
         if (eng && now - hudAt > 110) {
           hudAt = now;
           setHud({

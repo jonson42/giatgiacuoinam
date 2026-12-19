@@ -69,6 +69,14 @@ function HostApp() {
 
   useEffect(() => sfx.setMuted(muted), [muted]);
 
+  const uiSkin = config.uiSkin ?? 'ocean';
+  useEffect(() => {
+    document.documentElement.dataset.skin = uiSkin;
+  }, [uiSkin]);
+
+  const toggleSkin = () =>
+    setConfig((c) => ({ ...c, uiSkin: (c.uiSkin ?? 'ocean') === 'ocean' ? 'reef' : 'ocean' }));
+
   const effectiveBaseUrl = baseUrl.trim() || window.location.origin;
   const parsed = useMemo(() => parseEntries(raw), [raw]);
 
@@ -241,8 +249,8 @@ function HostApp() {
 
   return (
     <div className="relative min-h-screen overflow-x-hidden">
-      {/* Nền động Ocean Fantasy: sóng biển, cá heo nhảy, tia sáng hải đăng xoay */}
-      <OceanFantasyBg />
+      {/* Nền động theo giao diện: Ocean Fantasy hoặc Thủy Cung San Hô */}
+      <OceanFantasyBg skin={uiSkin} />
 
       <div className="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col px-4 py-3 md:px-6 md:py-4">
       {/* Header đẳng cấp với logo la bàn + nút vàng bóng */}
@@ -261,6 +269,13 @@ function HostApp() {
         </button>
 
         <div className="ml-auto flex flex-wrap items-center gap-2">
+          <button
+            className="btn !px-3.5 !py-1.5 text-sm"
+            onClick={toggleSkin}
+            title="Chuyển đổi giao diện Ocean Fantasy / Thủy Cung San Hô"
+          >
+            {uiSkin === 'reef' ? '🫧 Thủy Cung' : '🌌 Ocean Fantasy'}
+          </button>
           <ToolbarButtons muted={muted} setMuted={setMuted} />
         </div>
       </header>

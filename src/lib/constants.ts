@@ -50,4 +50,5 @@ export const DEFAULT_CONFIG: Config = {
   excludeWinners: true,
   raceMode: 'combined',
   currentPrizeId: 'p1',
+  uiSkin: 'ocean',
 };

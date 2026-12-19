@@ -16,6 +16,8 @@ export interface Prize {
 /** swim: người bơi · sail: thuyền buồm · speed: ca nô · random: sinh vật biển emoji */
 export type Theme = 'swim' | 'sail' | 'speed' | 'random';
 export type DurationKey = 'fast' | 'medium' | 'drama';
+/** ocean: Ocean Fantasy (đêm sao & hải đăng đỏ trắng) · reef: Thủy Cung San Hô (dưới đáy biển pastel) */
+export type UiSkin = 'ocean' | 'reef';
 /** combined: 1 chặng đua chia tất cả giải · perPrize: mỗi giải một chặng */
 export type RaceMode = 'combined' | 'perPrize';
 
@@ -27,6 +29,7 @@ export interface Config {
   excludeWinners: boolean;
   raceMode: RaceMode;
   currentPrizeId: string | null;
+  uiSkin?: UiSkin;
 }
 
 export interface RankRow extends Entry {

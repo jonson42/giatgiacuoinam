@@ -480,8 +480,17 @@ export class RaceRenderer {
     }
   }
 
-  draw(ctx: CanvasRenderingContext2D, w: number, h: number, engine: RaceEngine | null, dt: number, racing: boolean) {
+  draw(
+    ctx: CanvasRenderingContext2D,
+    w: number,
+    h: number,
+    engine: RaceEngine | null,
+    dt: number,
+    racing: boolean,
+    skin: 'ocean' | 'reef' = 'ocean',
+  ) {
     this.clock += dt;
+    const isReef = skin === 'reef';
     const top = 86;
     const bottom = h - 62;
     const trackH = Math.max(50, bottom - top);
@@ -504,11 +513,17 @@ export class RaceRenderer {
     const climbH = clamp(trackH * 0.14, 24, 56);
     const climbOff = (p: number) => (p <= CLIMB_START ? 0 : -clamp((p - CLIMB_START) / (1 - CLIMB_START), 0, 1.05) * climbH);
 
-    // ----- Trời nhiệt đới tươi sáng & đảo xa -----
+    // ----- Trời nhiệt đới / mặt nước thủy cung nhìn từ dưới -----
     const sky = ctx.createLinearGradient(0, 0, 0, top);
-    sky.addColorStop(0, '#0284c7');
-    sky.addColorStop(0.55, '#38bdf8');
-    sky.addColorStop(1, '#e0f2fe');
+    if (isReef) {
+      sky.addColorStop(0, '#0ea5e9');
+      sky.addColorStop(0.55, '#67e8f9');
+      sky.addColorStop(1, '#cffafe');
+    } else {
+      sky.addColorStop(0, '#0284c7');
+      sky.addColorStop(0.55, '#38bdf8');
+      sky.addColorStop(1, '#e0f2fe');
+    }
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, top);
 
@@ -564,14 +579,65 @@ export class RaceRenderer {
       ctx.stroke();
     }
 
-    // ----- Biển xanh pha lê lấp lánh -----
+    // ----- Biển xanh pha lê / Thủy cung san hô pastel -----
     const sea = ctx.createLinearGradient(0, top, 0, h);
-    sea.addColorStop(0, '#0ea5e9');
-    sea.addColorStop(0.28, '#0284c7');
-    sea.addColorStop(0.75, '#0369a1');
-    sea.addColorStop(1, '#075985');
+    if (isReef) {
+      sea.addColorStop(0, '#22d3ee');
+      sea.addColorStop(0.45, '#0ea5e9');
+      sea.addColorStop(0.85, '#67e8f9');
+      sea.addColorStop(1, '#fde68a');
+    } else {
+      sea.addColorStop(0, '#0ea5e9');
+      sea.addColorStop(0.28, '#0284c7');
+      sea.addColorStop(0.75, '#0369a1');
+      sea.addColorStop(1, '#075985');
+    }
     ctx.fillStyle = sea;
     ctx.fillRect(0, top, w, h - top);
+
+    // Tia nắng chiếu xuyên nước & san hô pastel cho chế độ Thủy Cung
+    if (isReef) {
+      ctx.save();
+      for (let i = 0; i < 4; i++) {
+        const rx = w * (0.14 + i * 0.22) + Math.sin(clock * 0.7 + i) * 18;
+        const rg = ctx.createLinearGradient(rx, 0, rx + 70, bottom);
+        rg.addColorStop(0, 'rgba(255,255,255,0.34)');
+        rg.addColorStop(1, 'rgba(255,255,255,0)');
+        ctx.fillStyle = rg;
+        ctx.beginPath();
+        ctx.moveTo(rx, 0);
+        ctx.lineTo(rx + 90, 0);
+        ctx.lineTo(rx + 170, bottom);
+        ctx.lineTo(rx + 30, bottom);
+        ctx.closePath();
+        ctx.fill();
+      }
+      // San hô hồng/tím/cam pastel dọc đáy cát
+      const coralColors = ['#f9a8d4', '#c4b5fd', '#fda4af', '#67e8f9', '#fdba74'];
+      const cStep = 130;
+      const c0 = Math.floor(worldPx / cStep);
+      for (let i = c0 - 1; i < c0 + w / cStep + 2; i++) {
+        const cx = i * cStep - worldPx + hash(i + 7) * 50;
+        const col = coralColors[Math.abs(i) % coralColors.length];
+        ctx.fillStyle = col;
+        ctx.beginPath();
+        ctx.ellipse(cx, bottom + 6, 18, 26, -0.2, Math.PI, Math.PI * 2);
+        ctx.ellipse(cx + 14, bottom + 6, 14, 20, 0.25, Math.PI, Math.PI * 2);
+        ctx.fill();
+      }
+      // Bong bóng nước trôi lên nhẹ nhàng
+      ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 16; i++) {
+        const bx = (((hash(i * 11) * 1600 - worldPx * 0.4) % w) + w) % w;
+        const by = bottom - (((clock * 28 + hash(i * 17) * trackH) % trackH) + trackH) % trackH;
+        const br = 3 + hash(i * 23) * 6;
+        ctx.beginPath();
+        ctx.arc(bx, by, br, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
 
     // Đường sáng mặt trời lấp lánh trên đường chân trời
     ctx.fillStyle = 'rgba(186,230,253,0.45)';
@@ -809,13 +875,13 @@ export class RaceRenderer {
       ctx.closePath();
       ctx.save();
       ctx.clip();
-      ctx.fillStyle = '#fff';
+      ctx.fillStyle = isReef ? '#fef3c7' : '#fff';
       ctx.fillRect(tx0, tTop, tw, tBot - tTop);
-      ctx.fillStyle = '#ef4444';
+      ctx.fillStyle = isReef ? '#d8b4fe' : '#ef4444';
       const bandH = (tBot - tTop - 46) / 6;
       for (let i = 0; i < 6; i += 2) ctx.fillRect(tx0, tTop + 46 + i * bandH + bandH, tw, bandH);
       ctx.restore();
-      ctx.strokeStyle = '#1b1340';
+      ctx.strokeStyle = isReef ? '#7e22ce' : '#1b1340';
       ctx.lineWidth = 3;
       ctx.beginPath();
       ctx.moveTo(tx0, tBot);
@@ -824,16 +890,16 @@ export class RaceRenderer {
       ctx.lineTo(tx0 + tw, tBot);
       ctx.stroke();
       // ban công + đèn
-      ctx.fillStyle = '#374151';
+      ctx.fillStyle = isReef ? '#c084fc' : '#374151';
       ctx.fillRect(tx0 + (tw - topW) / 2 - 8, tTop + 40, topW + 16, 8);
       const lampX = tx0 + tw / 2;
       ctx.fillStyle = '#fde047';
       rr(ctx, lampX - topW * 0.3, tTop + 18, topW * 0.6, 24, 4);
       ctx.fill();
-      ctx.strokeStyle = '#1b1340';
+      ctx.strokeStyle = isReef ? '#7e22ce' : '#1b1340';
       ctx.lineWidth = 2.5;
       ctx.stroke();
-      ctx.fillStyle = '#dc2626';
+      ctx.fillStyle = isReef ? '#d8b4fe' : '#dc2626';
       ctx.beginPath();
       ctx.moveTo(lampX - topW * 0.38, tTop + 18);
       ctx.lineTo(lampX, tTop);
@@ -841,6 +907,16 @@ export class RaceRenderer {
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+      if (isReef) {
+        // viên ngọc trai trên đỉnh hải đăng vỏ sò
+        ctx.fillStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(lampX, tTop, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
       // chùm sáng quét
       const beam = Math.sin(clock * 2);
       ctx.fillStyle = `rgba(253,224,71,${0.15 + Math.abs(beam) * 0.3})`;

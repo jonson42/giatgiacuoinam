@@ -1,4 +1,4 @@
-import type { Config, DurationKey, Prize, RaceMode, RaceRecord, Theme } from '../types';
+import type { Config, DurationKey, Prize, RaceMode, RaceRecord, Theme, UiSkin } from '../types';
 import { DURATIONS, THEMES } from '../lib/constants';
 
 interface PrizesProps {
@@ -138,9 +138,32 @@ export function ConfigCard({ config, setConfig, poolSize }: ConfigProps) {
     { k: 'perPrize', label: '🎯 Mỗi giải một chặng riêng', desc: 'Đua từng giải một cho hồi hộp hơn.' },
   ];
 
+  const skins: { k: UiSkin; label: string; desc: string }[] = [
+    { k: 'ocean', label: '🌌 Ocean Fantasy', desc: 'Biển đêm sao & hải đăng đỏ trắng.' },
+    { k: 'reef', label: '🫧 Thủy Cung San Hô', desc: 'Đáy biển pastel, san hô & hải đăng vỏ sò.' },
+  ];
+
   return (
     <section className="card flex h-full flex-col gap-4">
       <h2 className="card-title !mb-0">⚙️ Cấu hình chặng đua</h2>
+
+      <div>
+        <label className="mb-1.5 block text-sm font-bold">Giao diện hiển thị</label>
+        <div className="grid gap-2 sm:grid-cols-2">
+          {skins.map((s) => (
+            <button
+              key={s.k}
+              className={`btn !flex-col !items-start !p-3 text-left ${(config.uiSkin ?? 'ocean') === s.k ? 'btn-primary' : 'bg-slate-50'}`}
+              onClick={() => patch({ uiSkin: s.k })}
+            >
+              <span className="text-sm font-bold">{s.label}</span>
+              <span className={`text-xs font-normal ${(config.uiSkin ?? 'ocean') === s.k ? 'text-white/90' : 'text-slate-500'}`}>
+                {s.desc}
+              </span>
+            </button>
+          ))}
+        </div>
+      </div>
 
       <div>
         <label className="mb-1.5 block text-sm font-bold">Cách chia giải</label>

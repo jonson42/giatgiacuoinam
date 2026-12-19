@@ -20,6 +20,44 @@ body {
     url('/art/hero-bg.jpg') center / cover no-repeat fixed,
     linear-gradient(180deg, #10328a 0%, #1e62d0 48%, #0284c7 78%, #0369a1 100%);
   background-attachment: fixed;
+  transition: background 0.35s ease;
+}
+
+/* Giao diện Thủy Cung San Hô pastel */
+html[data-skin='reef'] body {
+  background:
+    linear-gradient(180deg, rgba(6, 78, 118, 0.16) 0%, rgba(56, 189, 248, 0.12) 55%, rgba(196, 181, 253, 0.18) 100%),
+    url('/art/reef-bg.jpg') center / cover no-repeat fixed,
+    linear-gradient(180deg, #0ea5e9 0%, #67e8f9 50%, #f5d0fe 100%);
+  background-attachment: fixed;
+}
+
+html[data-skin='reef'] .pill-tab-active {
+  background: linear-gradient(180deg, #f9a8d4 0%, #c084fc 55%, #9333ea 100%);
+  box-shadow: 0 4px 0 #6b21a8, 0 0 24px rgba(192, 132, 252, 0.75);
+}
+
+html[data-skin='reef'] .race-topbar {
+  background: linear-gradient(180deg, #0ea5e9 0%, #7c3aed 100%);
+  border-bottom: 3px solid rgba(254, 215, 226, 0.85);
+}
+
+html[data-skin='reef'] .prize-card-gold {
+  background: linear-gradient(180deg, #fef9c3 0%, #f5d0fe 100%);
+  border-color: #fff;
+  box-shadow: 0 0 0 3px #c084fc, 0 0 34px rgba(253, 224, 71, 0.78), 0 18px 34px rgba(76, 29, 149, 0.35);
+}
+
+html[data-skin='reef'] .prize-card-teal {
+  background: linear-gradient(180deg, #cffafe 0%, #67e8f9 100%);
+  border-color: #ecfeff;
+  box-shadow: 0 0 0 3px #0891b2, 0 0 28px rgba(103, 232, 249, 0.65), 0 16px 30px rgba(8, 51, 68, 0.3);
+}
+
+html[data-skin='reef'] .prize-card-coral {
+  background: linear-gradient(180deg, #fce7f3 0%, #f9a8d4 100%);
+  border-color: #fff1f2;
+  box-shadow: 0 0 0 3px #db2777, 0 0 28px rgba(244, 114, 182, 0.65), 0 16px 30px rgba(131, 24, 67, 0.3);
 }
 
 @layer components {
@@ -532,4 +570,64 @@ body {
 .gold-sparkle {
   animation: gold-sparkle-pop 2.4s ease-in-out infinite;
   filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.95));
+}
+
+/* ======== THỦY CUNG SAN HÔ (REEF) EFFECTS ======== */
+@keyframes ray-sway {
+  0%,
+  100% {
+    transform: rotate(-16deg) skewX(-12deg) translateX(-10px);
+    opacity: 0.45;
+  }
+  50% {
+    transform: rotate(-12deg) skewX(-8deg) translateX(20px);
+    opacity: 0.8;
+  }
+}
+.reef-ray {
+  transform-origin: top center;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.42) 0%, rgba(186, 230, 253, 0.16) 55%, rgba(255, 255, 255, 0) 100%);
+  clip-path: polygon(25% 0%, 75% 0%, 100% 100%, 0% 100%);
+  filter: blur(4px);
+  animation: ray-sway 7s ease-in-out infinite;
+}
+
+@keyframes bubble-rise {
+  0% {
+    transform: translateY(0) translateX(0) scale(0.8);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.85;
+  }
+  50% {
+    transform: translateY(-55vh) translateX(18px) scale(1);
+    opacity: 0.78;
+  }
+  90% {
+    opacity: 0.45;
+  }
+  100% {
+    transform: translateY(-115vh) translateX(-12px) scale(1.1);
+    opacity: 0;
+  }
+}
+.reef-bubble {
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.95), rgba(186, 230, 253, 0.35) 55%, rgba(244, 114, 182, 0.25) 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.78);
+  box-shadow: inset -2px -2px 6px rgba(192, 132, 252, 0.28), 0 0 10px rgba(255, 255, 255, 0.45);
+  animation: bubble-rise 10s linear infinite;
+}
+
+@keyframes jelly-bob {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-18px) rotate(5deg);
+  }
+}
+.reef-jelly {
+  animation: jelly-bob 4.5s ease-in-out infinite;
 }
