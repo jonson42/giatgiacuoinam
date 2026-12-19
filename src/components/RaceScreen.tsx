@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Config, Entry, Prize, RaceRecord } from '../types';
+import type { WinnerSummary } from '../lib/room';
 import { RaceEngine, shuffle } from '../lib/engine';
 import { RaceRenderer } from '../lib/renderer';
 import { DURATIONS } from '../lib/constants';
@@ -34,6 +35,7 @@ interface Props {
   onDelete: (id: string) => void;
   onAbsent: (id: string, code: string) => void;
   onExit: (tab?: 'lobby' | 'setup' | 'history') => void;
+  onBroadcast?: (phase: 'lobby' | 'countdown' | 'racing' | 'finished', winners?: WinnerSummary[]) => void;
 }
 
 export default function RaceScreen(props: Props) {
@@ -106,6 +108,18 @@ export default function RaceScreen(props: Props) {
       absent: [],
     };
     pr.onSave(rec);
+    pr.onBroadcast?.(
+      'finished',
+      awardsOf(rec).map((a) => ({
+        code: a.row.code,
+        name: a.row.name,
+        dept: a.row.dept,
+        prizeName: a.tier.name,
+        gift: a.tier.gift,
+        icon: a.tier.icon,
+        overall: a.overall,
+      })),
+    );
     setRecordId(rec.id);
     setOverlay(true);
     setPhaseState('finished');
@@ -176,6 +190,7 @@ export default function RaceScreen(props: Props) {
     if (phaseRef.current !== 'idle' || !engineRef.current || !latest.current.canStart) return;
     sfx.unlock();
     setPhase('countdown');
+    latest.current.props.onBroadcast?.('countdown');
     setTicker([]);
     const seq = ['3', '2', '1', 'GO!'];
     seq.forEach((s, i) => {
@@ -185,6 +200,7 @@ export default function RaceScreen(props: Props) {
           if (s === 'GO!') {
             sfx.go();
             setPhase('racing');
+            latest.current.props.onBroadcast?.('racing');
           } else sfx.beep();
         }, i * 900),
       );
@@ -203,6 +219,7 @@ export default function RaceScreen(props: Props) {
     }
     setRecordId(null);
     setPhase('idle');
+    latest.current.props.onBroadcast?.('lobby');
     setVersion((v) => v + 1);
   }, []);
 
@@ -210,6 +227,7 @@ export default function RaceScreen(props: Props) {
     if (recordId) onDelete(recordId);
     setRecordId(null);
     setPhase('idle');
+    latest.current.props.onBroadcast?.('lobby');
     setVersion((v) => v + 1);
   };
 

@@ -1,4 +1,5 @@
 import type { Config, Prize } from '../types';
+import type { ConnectionStatus } from '../lib/room';
 import { DURATIONS, THEMES } from '../lib/constants';
 import PrizeHugger from './PrizeHugger';
 
@@ -7,11 +8,24 @@ interface Props {
   config: Config;
   totalEntries: number;
   poolSize: number;
+  roomCode: string;
+  connStatus: ConnectionStatus;
   onStart: () => void;
+  onOpenQr: () => void;
   onOpenSetup: (sub?: 'racers' | 'prizes') => void;
 }
 
-export default function LobbyView({ prizes, config, totalEntries, poolSize, onStart, onOpenSetup }: Props) {
+export default function LobbyView({
+  prizes,
+  config,
+  totalEntries,
+  poolSize,
+  roomCode,
+  connStatus,
+  onStart,
+  onOpenQr,
+  onOpenSetup,
+}: Props) {
   const totalWinners = prizes.reduce((s, p) => s + p.count, 0);
   const currentPrize = prizes.find((p) => p.id === config.currentPrizeId) ?? prizes[0];
   const top3 = prizes.slice(0, 3);
@@ -30,6 +44,15 @@ export default function LobbyView({ prizes, config, totalEntries, poolSize, onSt
 
         <div className="relative flex flex-col items-center text-center">
           <div className="mb-3 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border-[3px] border-[#1b1340] bg-white px-4 py-1 text-xs font-bold shadow-[3px_3px_0_#1b1340] md:text-sm">
+            <span className="inline-flex items-center gap-1">
+              <span
+                className={`h-2.5 w-2.5 rounded-full ${
+                  connStatus === 'online' ? 'bg-emerald-500' : connStatus === 'connecting' ? 'bg-amber-400 animate-pulse' : 'bg-red-500'
+                }`}
+              />
+              Phòng <b>{roomCode}</b>
+            </span>
+            <span className="text-slate-300">•</span>
             <span>👥 <b>{poolSize}</b>/{totalEntries} sẵn sàng</span>
             <span className="text-slate-300">•</span>
             <span>🏆 <b>{prizes.length}</b> hạng giải ({totalWinners} quà)</span>
@@ -113,8 +136,8 @@ export default function LobbyView({ prizes, config, totalEntries, poolSize, onSt
             >
               🚦 BẮT ĐẦU VƯỢT BIỂN
             </button>
-            <button className="btn btn-yellow !rounded-2xl !px-5 !py-3 text-base" onClick={() => onOpenSetup('racers')}>
-              📷 Quét Barcode / Nhập NV
+            <button className="btn btn-yellow !rounded-2xl !px-5 !py-3 text-base" onClick={onOpenQr}>
+              📱 Hiện mã QR tham gia
             </button>
             <button className="btn !rounded-2xl !px-5 !py-3 text-base" onClick={() => onOpenSetup('prizes')}>
               ⚙️ Chỉnh giải & đua
@@ -123,7 +146,7 @@ export default function LobbyView({ prizes, config, totalEntries, poolSize, onSt
 
           {poolSize === 0 && (
             <p className="mt-3 rounded-xl border-2 border-red-400 bg-red-50 px-3 py-1.5 text-sm font-semibold text-red-700">
-              Chưa có thí sinh nào sẵn sàng. Vào tab <b>Setup → Tay đua</b> để nạp danh sách hoặc quét barcode!
+              Chưa có thí sinh nào sẵn sàng. Bấm <b>Hiện mã QR tham gia</b> hoặc vào <b>Setup → Tay đua</b> để nạp danh sách!
             </p>
           )}
         </div>

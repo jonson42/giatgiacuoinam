@@ -1,13 +1,25 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Config, Prize, RaceRecord } from './types';
 import { DEFAULT_CONFIG, DEFAULT_PRIZES } from './lib/constants';
 import { parseEntries } from './lib/parse';
 import { usePersisted, winnersOf } from './lib/storage';
 import { sfx } from './lib/audio';
+import {
+  createRoom,
+  openRoomChannel,
+  parseJoinParams,
+  sanitizeField,
+  type ConnectionStatus,
+  type RoomChannel,
+  type RoomInfo,
+  type WinnerSummary,
+} from './lib/room';
 import ImportPanel from './components/ImportPanel';
 import { ConfigCard, PrizesCard } from './components/SetupPanel';
 import HistoryPanel from './components/HistoryPanel';
-import ScanPanel from './components/ScanPanel';
+import QrJoinPanel, { type JoinedLog } from './components/QrJoinPanel';
+import QrModal from './components/QrModal';
+import GuestJoinView from './components/GuestJoinView';
 import RaceScreen from './components/RaceScreen';
 import LobbyView from './components/LobbyView';
 import { ToolbarButtons } from './components/ToolbarButtons';
@@ -16,17 +28,32 @@ type Tab = 'lobby' | 'setup' | 'history';
 type SetupSub = 'racers' | 'prizes';
 
 export default function App() {
+  // Nếu mở từ mã QR của người chơi khác → hiển thị giao diện khách nhập tên tham gia
+  const guestRoom = useMemo(() => parseJoinParams(), []);
+  if (guestRoom) return <GuestJoinView room={guestRoom} />;
+  return <HostApp />;
+}
+
+function HostApp() {
   const [raw, setRaw] = usePersisted<string>('raw', '');
   const [prizes, setPrizes] = usePersisted<Prize[]>('prizes', DEFAULT_PRIZES);
   const [config, setConfig] = usePersisted<Config>('config', DEFAULT_CONFIG);
   const [history, setHistory] = usePersisted<RaceRecord[]>('history', []);
   const [muted, setMuted] = usePersisted<boolean>('muted', false);
+  const [room, setRoom] = usePersisted<RoomInfo>('room', createRoom());
+  const [baseUrl, setBaseUrl] = usePersisted<string>('qrBaseUrl', '');
+
   const [view, setView] = useState<'home' | 'race'>('home');
   const [tab, setTab] = useState<Tab>('lobby');
   const [setupSub, setSetupSub] = useState<SetupSub>('racers');
+  const [qrOpen, setQrOpen] = useState(false);
+
+  const [connStatus, setConnStatus] = useState<ConnectionStatus>('connecting');
+  const [recentJoins, setRecentJoins] = useState<JoinedLog[]>([]);
 
   useEffect(() => sfx.setMuted(muted), [muted]);
 
+  const effectiveBaseUrl = baseUrl.trim() || window.location.origin;
   const parsed = useMemo(() => parseEntries(raw), [raw]);
 
   // Pool = danh sách hợp lệ – người đã trúng (nếu bật) – người vắng mặt
@@ -39,15 +66,120 @@ export default function App() {
     return parsed.entries.filter((e) => !ex.has(e.code.toLowerCase()));
   }, [parsed, history, config.excludeWinners]);
 
-  // Quét barcode → thêm mã vào danh sách tham gia
-  const known = useRef(new Set<string>());
-  known.current = new Set(parsed.entries.map((e) => e.code.toLowerCase()));
-  const addCode = (code: string): 'added' | 'dup' => {
-    const key = code.toLowerCase();
-    if (known.current.has(key)) return 'dup';
-    known.current.add(key);
-    setRaw((r) => (r.trim() ? r.replace(/\s+$/, '') + '\n' : '') + code);
-    return 'added';
+  // Giữ tham chiếu mới nhất để callback MQTT không bị stale
+  const knownCodes = useRef(new Set<string>());
+  knownCodes.current = new Set(parsed.entries.map((e) => e.code.toLowerCase()));
+  const poolSizeRef = useRef(pool.length);
+  poolSizeRef.current = pool.length;
+  const seenClientIds = useRef(new Map<string, string>());
+  const joinIdc = useRef(0);
+  const chRef = useRef<RoomChannel | null>(null);
+
+  const appendEntry = useCallback(
+    (codeInput: string, nameInput?: string, deptInput?: string): { status: 'added' | 'dup'; assignedCode: string } => {
+      const cleanName = nameInput ? sanitizeField(nameInput, 30) : '';
+      const cleanDept = deptInput ? sanitizeField(deptInput, 24) : '';
+      const baseCode = sanitizeField(codeInput || cleanName, 20);
+      if (!baseCode) return { status: 'dup', assignedCode: '' };
+      const key = baseCode.toLowerCase();
+      if (knownCodes.current.has(key)) return { status: 'dup', assignedCode: baseCode };
+      knownCodes.current.add(key);
+
+      const line = [baseCode, cleanName && cleanName !== baseCode ? cleanName : '', cleanDept]
+        .filter((s, i) => (i === 0 ? true : i === 1 ? Boolean(s) || Boolean(cleanDept) : Boolean(s)))
+        .join(' - ');
+      setRaw((r) => (r.trim() ? r.replace(/\s+$/, '') + '\n' : '') + line);
+      return { status: 'added', assignedCode: baseCode };
+    },
+    [setRaw],
+  );
+
+  // Mở kênh phòng đua realtime (hoạt động xuyên suốt mọi tab & cả lúc đang đua)
+  useEffect(() => {
+    seenClientIds.current.clear();
+    const ch = openRoomChannel(room, 'host', {
+      onStatus: setConnStatus,
+      onMessage: (msg) => {
+        if (msg.type !== 'join') return;
+        const prevCode = seenClientIds.current.get(msg.clientId);
+        if (prevCode) {
+          // Khách bấm gửi lại: trả lại ACK cũ thay vì thêm trùng
+          ch.sendAck({
+            type: 'ack',
+            clientId: msg.clientId,
+            status: 'added',
+            assignedCode: prevCode,
+            name: msg.name,
+            dept: msg.dept,
+            total: knownCodes.current.size,
+          });
+          return;
+        }
+        const desiredCode = msg.code || msg.name;
+        const res = appendEntry(desiredCode, msg.name, msg.dept);
+        if (res.status === 'added') {
+          seenClientIds.current.set(msg.clientId, res.assignedCode);
+          sfx.beep();
+        } else {
+          sfx.overtake();
+        }
+        setRecentJoins((list) =>
+          [
+            {
+              id: ++joinIdc.current,
+              code: res.assignedCode,
+              name: msg.name,
+              dept: msg.dept,
+              status: res.status,
+              ts: Date.now(),
+            },
+            ...list,
+          ].slice(0, 30),
+        );
+        ch.sendAck({
+          type: 'ack',
+          clientId: msg.clientId,
+          status: res.status,
+          assignedCode: res.assignedCode,
+          name: msg.name,
+          dept: msg.dept,
+          total: knownCodes.current.size,
+        });
+      },
+    });
+    chRef.current = ch;
+    return () => {
+      ch.close();
+      chRef.current = null;
+    };
+  }, [room, appendEntry]);
+
+  const broadcastState = useCallback((phase: 'lobby' | 'countdown' | 'racing' | 'finished', winners?: WinnerSummary[]) => {
+    chRef.current?.sendState({
+      type: 'state',
+      phase,
+      total: poolSizeRef.current,
+      winners,
+    });
+  }, []);
+
+  const handleQuickAdd = (code: string, name?: string): 'added' | 'dup' => {
+    const res = appendEntry(code, name);
+    if (res.status === 'added') sfx.beep();
+    else sfx.overtake();
+    setRecentJoins((list) =>
+      [
+        { id: ++joinIdc.current, code: res.assignedCode, name: name || code, status: res.status, ts: Date.now() },
+        ...list,
+      ].slice(0, 30),
+    );
+    return res.status;
+  };
+
+  const handleNewRoom = () => {
+    if (!confirm('Tạo mã phòng QR mới? Link QR cũ sẽ không còn hiệu lực.')) return;
+    setRoom(createRoom());
+    setRecentJoins([]);
   };
 
   const saveRecord = (r: RaceRecord) => setHistory((h) => [...h, r]);
@@ -78,8 +210,10 @@ export default function App() {
         onSave={saveRecord}
         onDelete={deleteRecord}
         onAbsent={markAbsent}
+        onBroadcast={broadcastState}
         onExit={(target) => {
           setView('home');
+          broadcastState('lobby');
           if (target) setTab(target);
         }}
       />
@@ -94,7 +228,7 @@ export default function App() {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-6xl flex-col p-4 md:p-5">
-      {/* Header gọn gàng + thanh chuyển tab */}
+      {/* Header gọn gàng */}
       <header className="mb-4 flex flex-wrap items-center gap-3">
         <button
           onClick={() => setTab('lobby')}
@@ -133,16 +267,22 @@ export default function App() {
           ))}
         </div>
 
-        {/* Nút vào đua nhanh khi đang ở tab Setup hoặc Lịch sử */}
-        {tab !== 'lobby' && (
-          <button
-            className="btn btn-green !px-4 !py-1.5 text-sm md:text-base"
-            disabled={pool.length === 0 || prizes.length === 0}
-            onClick={startRace}
-          >
-            🚦 Vào đường đua ({pool.length})
-          </button>
-        )}
+        <div className="flex flex-wrap gap-2">
+          {tab !== 'lobby' && (
+            <button className="btn btn-yellow !px-3.5 !py-1.5 text-sm" onClick={() => setQrOpen(true)}>
+              📱 Mã QR ({room.code})
+            </button>
+          )}
+          {tab !== 'lobby' && (
+            <button
+              className="btn btn-green !px-4 !py-1.5 text-sm md:text-base"
+              disabled={pool.length === 0 || prizes.length === 0}
+              onClick={startRace}
+            >
+              🚦 Vào đường đua ({pool.length})
+            </button>
+          )}
+        </div>
       </nav>
 
       {/* Nội dung theo tab */}
@@ -153,20 +293,22 @@ export default function App() {
             config={config}
             totalEntries={parsed.entries.length}
             poolSize={pool.length}
+            roomCode={room.code}
+            connStatus={connStatus}
             onStart={startRace}
+            onOpenQr={() => setQrOpen(true)}
             onOpenSetup={openSetup}
           />
         )}
 
         {tab === 'setup' && (
           <div className="flex flex-col gap-4">
-            {/* Sub-tabs trong Setup */}
             <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => setSetupSub('racers')}
                 className={`btn !rounded-xl text-sm ${setupSub === 'racers' ? 'btn-yellow' : 'bg-white/90'}`}
               >
-                👥 Tay đua & Quét Barcode ({parsed.entries.length})
+                👥 Tay đua & Mã QR ({parsed.entries.length})
               </button>
               <button
                 onClick={() => setSetupSub('prizes')}
@@ -179,7 +321,17 @@ export default function App() {
             {setupSub === 'racers' ? (
               <div className="grid gap-5 lg:grid-cols-2">
                 <ImportPanel raw={raw} setRaw={setRaw} parsed={parsed} remaining={pool.length} />
-                <ScanPanel onScan={addCode} total={parsed.entries.length} />
+                <QrJoinPanel
+                  room={room}
+                  baseUrl={effectiveBaseUrl}
+                  setBaseUrl={setBaseUrl}
+                  status={connStatus}
+                  recent={recentJoins}
+                  total={pool.length}
+                  onNewRoom={handleNewRoom}
+                  onOpenModal={() => setQrOpen(true)}
+                  onQuickAdd={handleQuickAdd}
+                />
               </div>
             ) : (
               <div className="grid gap-5 lg:grid-cols-2">
@@ -194,6 +346,19 @@ export default function App() {
           <HistoryPanel history={history} onDelete={deleteRecord} onClear={() => setHistory([])} />
         )}
       </main>
+
+      {qrOpen && (
+        <QrModal
+          room={room}
+          baseUrl={effectiveBaseUrl}
+          status={connStatus}
+          recent={recentJoins}
+          poolSize={pool.length}
+          totalEntries={parsed.entries.length}
+          onClose={() => setQrOpen(false)}
+          onStart={startRace}
+        />
+      )}
     </div>
   );
 }
