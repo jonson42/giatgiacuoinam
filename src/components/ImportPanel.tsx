@@ -60,6 +60,11 @@ export default function ImportPanel({ raw, setRaw, parsed, remaining }: Props) {
           </div>
           <div className="text-xs font-medium text-slate-600">
             Tổng {parsed.entries.length} hợp lệ · đã lọc <b>{parsed.duplicates}</b> mã trùng
+            {parsed.skipped > 0 && (
+              <>
+                {' '}· bỏ <b>{parsed.skipped}</b> tiêu đề/rác
+              </>
+            )}
           </div>
         </div>
       </div>
