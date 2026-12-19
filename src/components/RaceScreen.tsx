@@ -523,8 +523,8 @@ export default function RaceScreen(props: Props) {
                           }}
                         >
                           {isFirst && (
-                            <div className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 text-5xl drop-shadow-[0_4px_8px_rgba(180,83,9,0.55)]">
-                              👑
+                            <div className="pointer-events-none absolute inset-x-0 -top-10 flex justify-center">
+                              <span className="animate-floaty text-5xl drop-shadow-[0_4px_8px_rgba(180,83,9,0.55)]">👑</span>
                             </div>
                           )}
                           <div className="mb-1.5 flex items-center gap-1 rounded-full border-2 border-white bg-white/95 px-3 py-0.5 text-xs font-bold shadow md:text-sm">

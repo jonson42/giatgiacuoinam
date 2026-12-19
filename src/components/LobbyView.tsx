@@ -92,7 +92,7 @@ export default function LobbyView({
 
       {/* 3 thẻ giải thưởng phát sáng (Nhì - Nhất - Ba) */}
       {podiumOrder.length > 0 && (
-        <div className="mt-2 flex w-full flex-wrap items-end justify-center gap-5 px-2 md:gap-7">
+        <div className="mt-8 flex w-full flex-wrap items-end justify-center gap-5 px-2 md:gap-7">
           {podiumOrder.map((p) => {
             const rank = prizes.indexOf(p) + 1;
             const isFirst = rank === 1;
@@ -106,10 +106,10 @@ export default function LobbyView({
                 className={`relative flex flex-col items-center rounded-[28px] p-2.5 transition duration-200 hover:-translate-y-1.5 ${cardCls}`}
                 style={{ width: isFirst ? 270 : 235 }}
               >
-                {/* Vương miện vàng nổi trên Giải Nhất */}
+                {/* Vương miện vàng nổi chính giữa trên Giải Nhất */}
                 {isFirst && (
-                  <div className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 text-5xl drop-shadow-[0_4px_8px_rgba(180,83,9,0.55)] animate-floaty">
-                    👑
+                  <div className="pointer-events-none absolute inset-x-0 -top-10 flex justify-center">
+                    <span className="animate-floaty text-5xl drop-shadow-[0_4px_8px_rgba(180,83,9,0.55)]">👑</span>
                   </div>
                 )}
 
