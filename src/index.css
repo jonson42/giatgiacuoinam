@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: #1b1340;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  font-family: 'Fredoka', system-ui, sans-serif;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at 15% 10%, #fde68a 0, transparent 40%),
+    radial-gradient(circle at 85% 20%, #f9a8d4 0, transparent 40%),
+    linear-gradient(180deg, #7dd3fc 0%, #c4b5fd 100%);
+  background-attachment: fixed;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border-4 border-[#1b1340] bg-white p-4 shadow-[6px_6px_0_#1b1340];
+  }
+  .card-title {
+    @apply mb-3 flex items-center gap-2 font-display text-lg uppercase tracking-wide;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl border-[3px] border-[#1b1340] bg-white px-3 py-1.5 font-semibold shadow-[3px_3px_0_#1b1340] transition active:translate-x-[2px] active:translate-y-[2px] active:shadow-none disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn:not(:disabled):hover {
+    @apply brightness-105;
+  }
+  .btn-primary {
+    @apply bg-[#ff5d8f] text-white;
+  }
+  .btn-yellow {
+    @apply bg-[#ffd23f];
+  }
+  .btn-green {
+    @apply bg-[#3ddc97];
+  }
+  .btn-red {
+    @apply bg-[#ff6b6b] text-white;
+  }
+  .input {
+    @apply w-full rounded-xl border-[3px] border-[#1b1340] bg-[#fffbeb] px-3 py-1.5 font-medium outline-none focus:ring-4 focus:ring-[#ffd23f];
+  }
+  .chip {
+    @apply inline-block rounded-full border-2 border-[#1b1340] bg-[#e0f2fe] px-2 py-0.5 text-xs font-semibold;
+  }
+}
+
+.scroll-thin::-webkit-scrollbar {
+  width: 8px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: #1b1340;
+  border-radius: 8px;
+}
