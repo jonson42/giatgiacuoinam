@@ -90,31 +90,65 @@ export default function LobbyView({
         </div>
       </div>
 
-      {/* 3 thẻ giải thưởng phát sáng (Nhì - Nhất - Ba) */}
+      {/* 3 thẻ giải thưởng nổi 3D phát sáng viền (Nhì - Nhất - Ba) */}
       {podiumOrder.length > 0 && (
-        <div className="mt-8 flex w-full flex-wrap items-end justify-center gap-5 px-2 md:gap-7">
+        <div className="podium-3d mt-8 flex w-full flex-wrap items-end justify-center gap-5 px-2 md:gap-7">
           {podiumOrder.map((p) => {
             const rank = prizes.indexOf(p) + 1;
             const isFirst = rank === 1;
             const isSecond = rank === 2;
             const cardCls = isFirst ? 'prize-card-gold' : isSecond ? 'prize-card-teal' : 'prize-card-coral';
+            const tiltCls = isFirst ? 'card-3d-center' : isSecond ? 'card-3d-left' : 'card-3d-right';
             const badgeIcon = isFirst ? '🏆' : isSecond ? '💎' : '🥉';
             const color = isFirst ? '#ff5d8f' : isSecond ? '#16a34a' : '#f97316';
             return (
               <div
                 key={p.id}
-                className={`relative flex flex-col items-center rounded-[28px] p-2.5 transition duration-200 hover:-translate-y-1.5 ${cardCls}`}
+                className={`relative flex flex-col items-center rounded-[28px] p-2.5 transition-all duration-300 ${cardCls} ${tiltCls}`}
                 style={{ width: isFirst ? 270 : 235 }}
               >
+                {/* Quầng sáng vàng & sao lấp lánh quanh Giải Nhất */}
+                {isFirst && (
+                  <>
+                    <div className="gold-aura-pulse pointer-events-none absolute -inset-4 -z-10 rounded-[38px] bg-gradient-to-tr from-amber-400/50 via-yellow-200/60 to-amber-300/50 blur-xl" />
+                    {[
+                      { left: '-14px', top: '12%', s: 22, d: '0s' },
+                      { right: '-16px', top: '18%', s: 20, d: '0.6s' },
+                      { left: '-18px', bottom: '28%', s: 18, d: '1.2s' },
+                      { right: '-14px', bottom: '22%', s: 24, d: '0.3s' },
+                      { left: '16%', top: '-14px', s: 16, d: '0.9s' },
+                      { right: '14%', top: '-12px', s: 18, d: '1.5s' },
+                    ].map((sp, si) => (
+                      <svg
+                        key={si}
+                        viewBox="0 0 24 24"
+                        width={sp.s}
+                        height={sp.s}
+                        className="gold-sparkle pointer-events-none absolute z-20 text-yellow-200"
+                        style={{ left: sp.left, right: sp.right, top: sp.top, bottom: sp.bottom, animationDelay: sp.d }}
+                      >
+                        <path
+                          fill="currentColor"
+                          d="M12 1 L14.5 9.5 L23 12 L14.5 14.5 L12 23 L9.5 14.5 L1 12 L9.5 9.5 Z"
+                        />
+                      </svg>
+                    ))}
+                  </>
+                )}
+
                 {/* Vương miện vàng nổi chính giữa trên Giải Nhất */}
                 {isFirst && (
-                  <div className="pointer-events-none absolute inset-x-0 -top-10 flex justify-center">
-                    <span className="animate-floaty text-5xl drop-shadow-[0_4px_8px_rgba(180,83,9,0.55)]">👑</span>
+                  <div className="pointer-events-none absolute inset-x-0 -top-10 z-20 flex justify-center">
+                    <span className="animate-floaty text-5xl drop-shadow-[0_4px_10px_rgba(180,83,9,0.65)]">👑</span>
                   </div>
                 )}
 
-                {/* Khung ảnh minh họa */}
+                {/* Khung ảnh minh họa kèm tia sáng viền quét qua */}
                 <div className="relative w-full overflow-hidden rounded-[20px] border-2 border-white/85 bg-white shadow-inner">
+                  <div
+                    className="rim-glow-sweep z-10"
+                    style={{ animationDelay: isFirst ? '0s' : isSecond ? '1.3s' : '2.4s' }}
+                  />
                   {/* Nhãn tên giải trên cùng */}
                   <div className="absolute left-1/2 top-2.5 z-10 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-white bg-white/95 px-4 py-0.5 text-sm font-bold text-[#122048] shadow-[0_3px_10px_rgba(8,22,66,0.22)]">
                     <span className="mr-1">{badgeIcon}</span>

@@ -22,6 +22,7 @@ import QrModal from './components/QrModal';
 import GuestJoinView from './components/GuestJoinView';
 import RaceScreen from './components/RaceScreen';
 import LobbyView from './components/LobbyView';
+import OceanFantasyBg from './components/OceanFantasyBg';
 import PenguinMascot from './components/PenguinMascot';
 import { ToolbarButtons } from './components/ToolbarButtons';
 
@@ -239,7 +240,11 @@ function HostApp() {
   ];
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-6xl flex-col px-4 py-3 md:px-6 md:py-4">
+    <div className="relative min-h-screen overflow-x-hidden">
+      {/* Nền động Ocean Fantasy: sóng biển, cá heo nhảy, tia sáng hải đăng xoay */}
+      <OceanFantasyBg />
+
+      <div className="relative z-10 mx-auto flex min-h-screen max-w-6xl flex-col px-4 py-3 md:px-6 md:py-4">
       {/* Header đẳng cấp với logo la bàn + nút vàng bóng */}
       <header className="mb-3 flex flex-wrap items-center gap-3">
         <button
@@ -376,6 +381,7 @@ function HostApp() {
 
       {/* Chú chim cánh cụt dễ thương đi qua lại ở góc dưới màn hình chính */}
       <PenguinMascot />
+      </div>
     </div>
   );
 }

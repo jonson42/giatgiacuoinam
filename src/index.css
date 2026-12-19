@@ -290,7 +290,246 @@ body {
   .penguin-waddle,
   .penguin-eyes,
   .penguin-wing-l,
-  .penguin-wing-r {
+  .penguin-wing-r,
+  .lighthouse-beam-wrap,
+  .lighthouse-core,
+  .wave-slow,
+  .wave-mid,
+  .wave-fast,
+  .ocean-dolphin-1,
+  .ocean-dolphin-arc-1,
+  .ocean-dolphin-2,
+  .ocean-dolphin-arc-2,
+  .fantasy-star,
+  .gold-sparkle,
+  .rim-glow-sweep,
+  .gold-aura-pulse {
     animation: none;
   }
+}
+
+/* ======== OCEAN FANTASY EFFECTS ======== */
+@keyframes fantasy-twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.65) rotate(0deg);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25) rotate(22deg);
+  }
+}
+.fantasy-star {
+  animation: fantasy-twinkle 3.2s ease-in-out infinite;
+  filter: drop-shadow(0 0 6px rgba(254, 240, 138, 0.9));
+}
+
+/* Tia sáng hải đăng xoay */
+@keyframes beam-sweep {
+  0% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(196deg);
+  }
+  100% {
+    transform: rotate(342deg);
+  }
+}
+@keyframes core-pulse {
+  0%,
+  100% {
+    transform: scale(0.92);
+    opacity: 0.7;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 1;
+  }
+}
+.lighthouse-core {
+  animation: core-pulse 2.4s ease-in-out infinite;
+}
+.lighthouse-beam-wrap {
+  animation: beam-sweep 11s linear infinite;
+}
+.lighthouse-beam {
+  position: absolute;
+  left: 0;
+  top: -70px;
+  width: 560px;
+  height: 140px;
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, rgba(254, 249, 195, 0.62) 0%, rgba(253, 224, 71, 0.24) 45%, rgba(253, 224, 71, 0) 100%);
+  clip-path: polygon(0 44%, 100% 0, 100% 100%, 0 56%);
+  filter: blur(2px);
+}
+.lighthouse-beam-back {
+  transform: rotate(180deg);
+  opacity: 0.48;
+  width: 360px;
+}
+
+/* Sóng biển chuyển động liên tục */
+@keyframes wave-drift-left {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+.wave-slow {
+  animation: wave-drift-left 22s linear infinite;
+}
+.wave-mid {
+  animation: wave-drift-left 14s linear infinite reverse;
+}
+.wave-fast {
+  animation: wave-drift-left 9.5s linear infinite;
+}
+
+/* Cá heo nhảy lên khỏi mặt nước & bơi ngang màn hình */
+@keyframes swim-across-ltr {
+  0% {
+    transform: translateX(-160px);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(calc(100vw + 160px));
+    opacity: 0;
+  }
+}
+@keyframes swim-across-rtl {
+  0% {
+    transform: translateX(160px);
+    opacity: 0;
+  }
+  8% {
+    opacity: 1;
+  }
+  92% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(calc(-100vw - 160px));
+    opacity: 0;
+  }
+}
+@keyframes dolphin-leap {
+  0%,
+  18% {
+    transform: translateY(36px) rotate(-22deg);
+    opacity: 0;
+  }
+  26% {
+    opacity: 1;
+  }
+  42% {
+    transform: translateY(-68px) rotate(-4deg);
+    opacity: 1;
+  }
+  58% {
+    transform: translateY(36px) rotate(26deg);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(36px) rotate(26deg);
+    opacity: 0;
+  }
+}
+.ocean-dolphin-1 {
+  animation: swim-across-ltr 16s linear infinite;
+}
+.ocean-dolphin-arc-1 {
+  animation: dolphin-leap 4.8s ease-in-out infinite;
+}
+.ocean-dolphin-2 {
+  animation: swim-across-rtl 20s linear 6s infinite;
+}
+.ocean-dolphin-arc-2 {
+  animation: dolphin-leap 5.6s ease-in-out 1.4s infinite;
+}
+
+/* Ba thẻ giải thưởng nổi 3D & ánh sáng viền */
+.podium-3d {
+  perspective: 1200px;
+}
+.card-3d-left {
+  transform: rotateY(7deg) translateZ(10px);
+  transform-style: preserve-3d;
+}
+.card-3d-center {
+  transform: translateY(-10px) translateZ(34px) scale(1.03);
+  transform-style: preserve-3d;
+}
+.card-3d-right {
+  transform: rotateY(-7deg) translateZ(10px);
+  transform-style: preserve-3d;
+}
+.card-3d-left:hover,
+.card-3d-center:hover,
+.card-3d-right:hover {
+  transform: rotateY(0deg) translateY(-12px) translateZ(46px) scale(1.06);
+}
+
+@keyframes rim-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-24deg);
+  }
+  42%,
+  100% {
+    transform: translateX(240%) skewX(-24deg);
+  }
+}
+.rim-glow-sweep {
+  position: absolute;
+  inset: 0;
+  width: 55%;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0) 0%, rgba(255, 255, 255, 0.55) 50%, rgba(255, 255, 255, 0) 100%);
+  animation: rim-sweep 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+/* Lấp lánh vàng quanh Giải Nhất */
+@keyframes gold-aura {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.08);
+  }
+}
+.gold-aura-pulse {
+  animation: gold-aura 2.8s ease-in-out infinite;
+}
+
+@keyframes gold-sparkle-pop {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.2) rotate(0deg);
+  }
+  45% {
+    opacity: 1;
+    transform: scale(1.25) rotate(25deg);
+  }
+  75% {
+    opacity: 0.3;
+    transform: scale(0.75) rotate(50deg);
+  }
+}
+.gold-sparkle {
+  animation: gold-sparkle-pop 2.4s ease-in-out infinite;
+  filter: drop-shadow(0 0 8px rgba(253, 224, 71, 0.95));
 }
