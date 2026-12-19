@@ -146,26 +146,26 @@ body {
   border-radius: 8px;
 }
 
-/* Chú chim cánh cụt lắc lư đi qua lại ở góc dưới màn hình chính */
-@keyframes penguin-patrol {
+/* Cá heo bơi qua lại bên trái & chim cánh cụt lạch bạch qua lại bên phải góc dưới màn hình chính */
+@keyframes dolphin-patrol {
   0% {
-    transform: translateX(16px);
+    transform: translateX(12px);
   }
   45% {
-    transform: translateX(min(420px, calc(100vw - 110px)));
+    transform: translateX(min(240px, calc(38vw - 80px)));
   }
   50% {
-    transform: translateX(min(420px, calc(100vw - 110px)));
+    transform: translateX(min(240px, calc(38vw - 80px)));
   }
   95% {
-    transform: translateX(16px);
+    transform: translateX(12px);
   }
   100% {
-    transform: translateX(16px);
+    transform: translateX(12px);
   }
 }
 
-@keyframes penguin-flip {
+@keyframes dolphin-flip {
   0%,
   46% {
     transform: scaleX(1);
@@ -176,6 +176,38 @@ body {
   }
   100% {
     transform: scaleX(1);
+  }
+}
+
+@keyframes penguin-patrol {
+  0% {
+    transform: translateX(-12px);
+  }
+  45% {
+    transform: translateX(calc(-1 * min(240px, max(40px, calc(38vw - 80px)))));
+  }
+  50% {
+    transform: translateX(calc(-1 * min(240px, max(40px, calc(38vw - 80px)))));
+  }
+  95% {
+    transform: translateX(-12px);
+  }
+  100% {
+    transform: translateX(-12px);
+  }
+}
+
+@keyframes penguin-flip {
+  0%,
+  46% {
+    transform: scaleX(-1);
+  }
+  50%,
+  96% {
+    transform: scaleX(1);
+  }
+  100% {
+    transform: scaleX(-1);
   }
 }
 
@@ -208,6 +240,14 @@ body {
   50% {
     transform: rotate(-10deg);
   }
+}
+
+.dolphin-track {
+  animation: dolphin-patrol 13s ease-in-out infinite;
+}
+
+.dolphin-face {
+  animation: dolphin-flip 13s steps(1) infinite;
 }
 
 .penguin-track {
@@ -243,6 +283,8 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .dolphin-track,
+  .dolphin-face,
   .penguin-track,
   .penguin-face,
   .penguin-waddle,
