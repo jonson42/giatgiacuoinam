@@ -1,4 +1,4 @@
-import mqtt, { type MqttClient } from 'mqtt';
+import { connect as mqttConnect, type MqttClient } from 'mqtt';
 
 export interface RoomInfo {
   code: string;
@@ -186,13 +186,19 @@ export function openRoomChannel(
     if (closed) return;
     handlers.onStatus('connecting');
     const url = BROKERS[brokerIdx % BROKERS.length];
-    const c = mqtt.connect(url, {
-      clientId: `${role}_${randChars(8, 'abcdefghijklmnopqrstuvwxyz0123456789')}`,
-      clean: true,
-      connectTimeout: 7000,
-      reconnectPeriod: 3500,
-      keepalive: 30,
-    });
+    let c: MqttClient;
+    try {
+      c = mqttConnect(url, {
+        clientId: `${role}_${randChars(8, 'abcdefghijklmnopqrstuvwxyz0123456789')}`,
+        clean: true,
+        connectTimeout: 7000,
+        reconnectPeriod: 3500,
+        keepalive: 30,
+      });
+    } catch {
+      handlers.onStatus('offline');
+      return;
+    }
     client = c;
 
     c.on('connect', () => {
