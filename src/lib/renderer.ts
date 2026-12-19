@@ -137,7 +137,7 @@ function drawVehicle(ctx: CanvasRenderingContext2D, r: Racer, x: number, y: numb
   ctx.scale(s, s);
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
-  const climbing = r.p >= SEA_END + 0.02;
+  const climbing = r.p >= SEA_END;
 
   if (r.kind === 'emoji') {
     ctx.beginPath();
@@ -153,49 +153,153 @@ function drawVehicle(ctx: CanvasRenderingContext2D, r: Racer, x: number, y: numb
     ctx.fillStyle = '#000';
     ctx.fillText(r.emoji, 0, 2);
   } else if (climbing) {
-    // người leo cầu thang (nếu là theme người bơi thì giữ mũ bơi & kính bơi cho liền mạch)
-    const sw = Math.sin(r.phase * 0.25);
-    ctx.strokeStyle = r.kind === 'swim' ? '#fcd9b6' : '#1e3a8a';
+    // Nhân vật chibi dễ thương chạy lên bãi cát & leo bậc thang hải đăng
+    const fast = r.turboT > 0 ? 1.8 : r.stallT > 0 ? 0 : 1;
+    const sw = fast ? Math.sin(r.phase * 0.3 + clock * 11 * fast) : 0;
+    const bounce = fast ? -Math.abs(sw) * 2.5 : 0;
+    ctx.translate(0, bounce);
+    if (fast) ctx.rotate(0.08);
+
+    // Tay sau
+    ctx.strokeStyle = '#fcd9b6';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(0, -8);
+    ctx.lineTo(-sw * 8, 1);
+    ctx.stroke();
+    ctx.fillStyle = '#fcd9b6';
+    ctx.beginPath();
+    ctx.arc(-sw * 8, 1, 2.3, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Chân sau (quần xanh + giày trắng đỏ)
+    ctx.strokeStyle = '#1e3a8a';
     ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.moveTo(-2, -4);
-    ctx.lineTo(-2 + sw * 9, 10);
-    ctx.moveTo(-2, -4);
-    ctx.lineTo(-2 - sw * 9, 10);
+    ctx.moveTo(-1, 2);
+    ctx.lineTo(-1 - sw * 8, 11);
     ctx.stroke();
-    ctx.strokeStyle = r.color;
-    ctx.lineWidth = 8;
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 1.2;
+    rr(ctx, -5 - sw * 8, 9.5, 8.5, 4.5, 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(-4 - sw * 8, 12.2, 6.5, 1.8);
+
+    // Chân trước (quần xanh + giày trắng đỏ)
+    ctx.strokeStyle = '#2563eb';
+    ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.moveTo(-3, -4);
-    ctx.lineTo(3, -17);
+    ctx.moveTo(0, 2);
+    ctx.lineTo(1 + sw * 8, 11);
     ctx.stroke();
+    ctx.fillStyle = '#fff';
+    ctx.strokeStyle = '#1e293b';
+    ctx.lineWidth = 1.2;
+    rr(ctx, -3 + sw * 8, 9.5, 8.5, 4.5, 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = '#ef4444';
+    ctx.fillRect(-2 + sw * 8, 12.2, 6.5, 1.8);
+
+    // Thân áo thun màu riêng của tay đua
+    ctx.fillStyle = r.color;
+    ctx.strokeStyle = '#122048';
+    ctx.lineWidth = 1.5;
+    rr(ctx, -7, -11, 14, 15, 5);
+    ctx.fill();
+    ctx.stroke();
+    // Cổ áo trắng nhỏ xinh
+    ctx.fillStyle = 'rgba(255,255,255,0.85)';
+    ctx.beginPath();
+    ctx.arc(0, -10.5, 3.8, 0, Math.PI);
+    ctx.fill();
+
+    // Tay trước vung khỏe
     ctx.strokeStyle = '#fcd9b6';
-    ctx.lineWidth = 3.5;
+    ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.moveTo(3, -15);
-    ctx.lineTo(11 + sw * 4, -9 - sw * 4);
-    ctx.moveTo(3, -15);
-    ctx.lineTo(11 - sw * 4, -9 + sw * 4);
+    ctx.moveTo(1, -8);
+    ctx.lineTo(2 + sw * 9, 1);
     ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(5, -23, 6, 0, Math.PI * 2);
     ctx.fillStyle = '#fcd9b6';
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(5, -25, 6.5, Math.PI, Math.PI * 2);
-    ctx.fillStyle = r.kind === 'swim' ? r.color : '#facc15';
-    ctx.fill();
-    ctx.strokeStyle = '#111';
+    ctx.strokeStyle = '#122048';
     ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(2 + sw * 9, 1, 2.4, 0, Math.PI * 2);
+    ctx.fill();
     ctx.stroke();
+
+    // Đầu chibi to dễ thương
+    ctx.fillStyle = '#fde2c4';
+    ctx.strokeStyle = '#122048';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(1, -20.5, 9.8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
     if (r.kind === 'swim') {
-      // kính bơi sáng màu
-      ctx.fillStyle = '#38bdf8';
-      ctx.fillRect(4, -25, 7, 3.5);
-      ctx.strokeStyle = '#111';
-      ctx.lineWidth = 1;
-      ctx.strokeRect(4, -25, 7, 3.5);
+      // Giữ mũ bơi & kính bơi cho liền mạch khi từ dưới biển chạy lên bờ
+      ctx.fillStyle = r.color;
+      ctx.beginPath();
+      ctx.arc(1, -22, 10, Math.PI * 0.92, Math.PI * 2.08);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = '#7dd3fc';
+      ctx.beginPath();
+      ctx.ellipse(6.5, -21, 3.8, 3, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    } else {
+      // Tóc đen bồng bềnh dễ thương
+      ctx.fillStyle = '#1e293b';
+      ctx.beginPath();
+      ctx.arc(0, -22.5, 10.2, Math.PI * 0.78, Math.PI * 2.08);
+      ctx.quadraticCurveTo(8, -24, 5, -21);
+      ctx.quadraticCurveTo(1, -25, -4, -21);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.beginPath();
+      ctx.ellipse(-2, -28, 4, 1.8, -0.35, 0, Math.PI * 2);
+      ctx.fill();
     }
+
+    // Mắt long lanh & má hồng
+    ctx.fillStyle = 'rgba(251,113,133,0.55)';
+    ctx.beginPath();
+    ctx.ellipse(1.5, -17.5, 2.1, 1.2, 0, 0, Math.PI * 2);
+    ctx.fill();
+    if (r.stallT > 0) {
+      ctx.strokeStyle = '#122048';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(4, -22);
+      ctx.lineTo(7, -19);
+      ctx.moveTo(7, -22);
+      ctx.lineTo(4, -19);
+      ctx.stroke();
+    } else if (r.kind !== 'swim') {
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath();
+      ctx.arc(5.5, -20.2, 1.7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(6.1, -20.8, 0.7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Nụ cười tươi
+    ctx.strokeStyle = '#7c2d12';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.arc(5, -16.8, 2.3, 0.15, Math.PI * 0.85);
+    ctx.stroke();
   } else if (r.kind === 'swim') {
     // Người bơi tự do vui nhộn (quạt tay, đập chân, mũ bơi & kính bơi)
     const fast = r.turboT > 0 ? 2.4 : r.stallT > 0 ? 0.2 : 1;
@@ -1171,31 +1275,34 @@ export class RaceRenderer {
       const seaZone = r.p < SEA_END;
       const fancy = n <= 40 || r.place <= 10;
       if (fancy) {
-        if (r.turboT > 0 && this.particles.length < 700) {
-          for (let k = 0; k < 2; k++) {
+        if (r.turboT > 0 && this.particles.length < 500) {
+          this.particles.push({
+            x: r.p - 0.002,
+            y: y + (Math.random() - 0.5) * size * 0.22,
+            vx: -0.04 - Math.random() * 0.04,
+            vy: (Math.random() - 0.5) * 18,
+            life: 0,
+            max: 0.24 + Math.random() * 0.14,
+            size: size * (seaZone ? 0.09 : 0.075),
+            color: seaZone ? '#e0f2fe' : Math.random() < 0.5 ? '#fde047' : '#fb923c',
+            kind: seaZone ? 'foam' : 'fire',
+          });
+          if (Math.random() < 0.35)
             this.particles.push({
-              x: r.p - 0.002, y: y + (Math.random() - 0.5) * size * 0.25,
-              vx: -0.05 - Math.random() * 0.05, vy: (Math.random() - 0.5) * 30,
-              life: 0, max: 0.35 + Math.random() * 0.2, size: size * (0.14 + Math.random() * 0.14),
-              color: seaZone ? '#e0f2fe' : Math.random() < 0.5 ? '#f97316' : '#fde047', kind: seaZone ? 'foam' : 'fire',
-            });
-          }
-          if (Math.random() < 0.5)
-            this.particles.push({
-              x: r.p - 0.004, y, vx: -0.02, vy: -20 - Math.random() * 20, life: 0, max: 0.8,
-              size: size * 0.25, color: '#cbd5e1', kind: 'smoke',
+              x: r.p - 0.004, y, vx: -0.015, vy: -14 - Math.random() * 14, life: 0, max: 0.45,
+              size: size * 0.1, color: seaZone ? '#e0f2fe' : '#e2e8f0', kind: 'smoke',
             });
         }
-        if (seaZone && r.speed > 0 && Math.random() < 0.35 && this.particles.length < 700) {
+        if (seaZone && r.speed > 0 && Math.random() < 0.28 && this.particles.length < 500) {
           this.particles.push({
-            x: r.p - 0.004, y: y + size * 0.4, vx: -0.02, vy: 0, life: 0, max: 0.6,
-            size: size * 0.16, color: '#fff', kind: 'foam',
+            x: r.p - 0.004, y: y + size * 0.36, vx: -0.02, vy: 0, life: 0, max: 0.45,
+            size: size * 0.09, color: '#fff', kind: 'foam',
           });
         }
-        if (r.stallT > 0 && Math.random() < 0.3 && this.particles.length < 700) {
+        if (r.stallT > 0 && Math.random() < 0.22 && this.particles.length < 500) {
           this.particles.push({
-            x: r.p - 0.003, y: y - size * 0.2, vx: -0.01, vy: -30, life: 0, max: 0.9,
-            size: size * 0.28, color: '#d1d5db', kind: 'smoke',
+            x: r.p - 0.003, y: y - size * 0.2, vx: -0.01, vy: -22, life: 0, max: 0.55,
+            size: size * 0.12, color: '#e2e8f0', kind: 'smoke',
           });
         }
       }
@@ -1226,24 +1333,25 @@ export class RaceRenderer {
         ctx.fillStyle = '#122048';
         ctx.fillText(r.code, tx, ty + 0.5);
       }
+      const tagFs = clamp(size * 0.36, 10, 15);
+      const tagH = tagFs + 8;
+      const iconBaseY = y - size * 0.62 - (tags(r) ? tagH + 3 : 2);
       if (r.stallT > 0 && (n <= 50 || r.place <= 10)) {
-        ctx.font = `${clamp(size * 0.9, 18, 40)}px ${EMOJI_FONT}`;
+        ctx.font = `${clamp(size * 0.65, 16, 30)}px ${EMOJI_FONT}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillText(r.stallIcon, cx, y - size * 0.55 - Math.abs(Math.sin(clock * 8)) * 6);
+        ctx.fillText(r.stallIcon, cx, iconBaseY - Math.abs(Math.sin(clock * 8)) * 5);
       } else if (r.turboT > 0 && (n <= 50 || r.place <= 10)) {
-        ctx.font = `${clamp(size * 0.7, 14, 30)}px ${EMOJI_FONT}`;
+        ctx.font = `${clamp(size * 0.52, 14, 24)}px ${EMOJI_FONT}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('🔥', cx - size * 0.1, y - size * 0.55);
+        ctx.fillText('🔥', r.place === 1 && !r.finished && racing ? cx - 22 : cx, iconBaseY);
       }
       if (r.place === 1 && !r.finished && racing) {
-        const fs = clamp(size * 0.36, 10, 15);
-        const th = fs + 8;
-        ctx.font = `${clamp(size * 0.62, 14, 28)}px ${EMOJI_FONT}`;
+        ctx.font = `${clamp(size * 0.58, 14, 26)}px ${EMOJI_FONT}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('👑', cx, y - size * 0.62 - (tags(r) ? th + 2 : 2));
+        ctx.fillText('👑', cx, iconBaseY);
       }
       if (r.finished && r.place <= 3) {
         ctx.font = `${clamp(size * 0.9, 20, 42)}px ${EMOJI_FONT}`;
