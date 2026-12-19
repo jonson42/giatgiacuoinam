@@ -465,8 +465,8 @@ export class RaceRenderer {
 
   draw(ctx: CanvasRenderingContext2D, w: number, h: number, engine: RaceEngine | null, dt: number, racing: boolean) {
     this.clock += dt;
-    const top = 74;
-    const bottom = h - 38;
+    const top = 86;
+    const bottom = h - 62;
     const trackH = Math.max(50, bottom - top);
 
     // ----- Camera bám nhóm dẫn đầu -----
@@ -487,67 +487,101 @@ export class RaceRenderer {
     const climbH = clamp(trackH * 0.14, 24, 56);
     const climbOff = (p: number) => (p <= CLIMB_START ? 0 : -clamp((p - CLIMB_START) / (1 - CLIMB_START), 0, 1.05) * climbH);
 
-    // ----- Trời & đường chân trời -----
+    // ----- Trời nhiệt đới tươi sáng & đảo xa -----
     const sky = ctx.createLinearGradient(0, 0, 0, top);
-    sky.addColorStop(0, '#38bdf8');
+    sky.addColorStop(0, '#0284c7');
+    sky.addColorStop(0.55, '#38bdf8');
     sky.addColorStop(1, '#e0f2fe');
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, w, top);
-    ctx.fillStyle = '#fde047';
+
+    // Mặt trời ấm áp
+    const sunGrad = ctx.createRadialGradient(w * 0.14, 18, 6, w * 0.14, 18, 90);
+    sunGrad.addColorStop(0, 'rgba(255,250,205,0.95)');
+    sunGrad.addColorStop(0.4, 'rgba(253,224,71,0.35)');
+    sunGrad.addColorStop(1, 'rgba(253,224,71,0)');
+    ctx.fillStyle = sunGrad;
     ctx.beginPath();
-    ctx.arc(w * 0.1, 24, 22, 0, Math.PI * 2);
+    ctx.arc(w * 0.14, 18, 90, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,.9)';
-    for (let i = 0; i < 5; i++) {
-      const L = w + 300;
-      const cx = ((((i * 330 + 80 - worldPx * 0.15 + clock * 6) % L) + L) % L) - 150;
+
+    // Mây trắng bồng bềnh
+    ctx.fillStyle = 'rgba(255,255,255,.92)';
+    for (let i = 0; i < 6; i++) {
+      const L = w + 340;
+      const cx = ((((i * 290 + 90 - worldPx * 0.12 + clock * 5) % L) + L) % L) - 170;
       ctx.beginPath();
-      ctx.ellipse(cx, 18 + (i % 3) * 12, 46, 12, 0, 0, Math.PI * 2);
-      ctx.ellipse(cx + 24, 12 + (i % 3) * 12, 28, 10, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, 26 + (i % 3) * 14, 52, 13, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx - 22, 22 + (i % 3) * 14, 26, 11, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx + 22, 18 + (i % 3) * 14, 30, 12, 0, 0, Math.PI * 2);
       ctx.fill();
     }
-    ctx.fillStyle = '#0ea5e9';
-    ctx.fillRect(0, top - 22, w, 22);
-    // buồm xa + hải âu
-    const step = 140;
-    const i0 = Math.floor((worldPx * 0.6) / step);
-    for (let i = i0 - 1; i < i0 + w / step + 2; i++) {
-      const sx = i * step - worldPx * 0.6 + hash(i) * 80;
-      ctx.fillStyle = '#fff';
+
+    // Đảo xanh xa mờ ở đường chân trời
+    const islStep = 340;
+    const isl0 = Math.floor((worldPx * 0.18) / islStep);
+    for (let i = isl0 - 1; i < isl0 + w / islStep + 2; i++) {
+      const ix = i * islStep - worldPx * 0.18 + hash(i + 2) * 110;
+      const iw = 65 + hash(i + 9) * 65;
+      const ih = 20 + hash(i + 4) * 20;
+      ctx.fillStyle = i % 2 ? 'rgba(14,165,233,0.42)' : 'rgba(56,189,248,0.48)';
       ctx.beginPath();
-      ctx.moveTo(sx, top - 22);
-      ctx.lineTo(sx, top - 40);
-      ctx.lineTo(sx + 14, top - 22);
+      ctx.moveTo(ix - iw, top);
+      ctx.quadraticCurveTo(ix, top - ih * 1.6, ix + iw, top);
+      ctx.closePath();
       ctx.fill();
-      const gx = sx + 60 + Math.sin(clock * 2 + i) * 10;
-      const gy = 20 + hash(i + 5) * 24 + Math.sin(clock * 3 + i) * 4;
-      ctx.strokeStyle = '#334155';
-      ctx.lineWidth = 2;
+    }
+
+    // Hải âu trắng
+    const step = 180;
+    const i0 = Math.floor((worldPx * 0.5) / step);
+    for (let i = i0 - 1; i < i0 + w / step + 2; i++) {
+      const gx = i * step - worldPx * 0.5 + hash(i) * 80 + Math.sin(clock * 1.6 + i) * 12;
+      const gy = 22 + hash(i + 5) * 32 + Math.sin(clock * 2.8 + i) * 5;
+      ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+      ctx.lineWidth = 2.5;
       ctx.beginPath();
-      ctx.moveTo(gx - 7, gy);
-      ctx.quadraticCurveTo(gx - 3, gy - 6 + Math.sin(clock * 9 + i) * 3, gx, gy);
-      ctx.quadraticCurveTo(gx + 3, gy - 6 + Math.sin(clock * 9 + i) * 3, gx + 7, gy);
+      ctx.moveTo(gx - 9, gy);
+      ctx.quadraticCurveTo(gx - 4, gy - 8 + Math.sin(clock * 8 + i) * 3, gx, gy);
+      ctx.quadraticCurveTo(gx + 4, gy - 8 + Math.sin(clock * 8 + i) * 3, gx + 9, gy);
       ctx.stroke();
     }
 
-    // ----- Biển -----
-    const sea = ctx.createLinearGradient(0, top, 0, bottom);
+    // ----- Biển xanh pha lê lấp lánh -----
+    const sea = ctx.createLinearGradient(0, top, 0, h);
     sea.addColorStop(0, '#0ea5e9');
-    sea.addColorStop(1, '#0369a1');
+    sea.addColorStop(0.28, '#0284c7');
+    sea.addColorStop(0.75, '#0369a1');
+    sea.addColorStop(1, '#075985');
     ctx.fillStyle = sea;
-    ctx.fillRect(0, top, w, trackH + (h - bottom));
-    // sóng
-    ctx.strokeStyle = 'rgba(255,255,255,.22)';
-    ctx.lineWidth = 2;
-    for (let y = top + 10, k = 0; y < h; y += 22, k++) {
+    ctx.fillRect(0, top, w, h - top);
+
+    // Đường sáng mặt trời lấp lánh trên đường chân trời
+    ctx.fillStyle = 'rgba(186,230,253,0.45)';
+    ctx.fillRect(0, top, w, 4);
+
+    // Sóng & vệt nước lấp lánh kiểu hoạt hình
+    for (let y = top + 12, k = 0; y < h; y += 26, k++) {
+      ctx.strokeStyle = k % 2 === 0 ? 'rgba(186,230,253,0.28)' : 'rgba(255,255,255,0.16)';
+      ctx.lineWidth = k % 2 === 0 ? 2.5 : 1.5;
       ctx.beginPath();
-      for (let x = 0; x <= w; x += 12) {
+      for (let x = 0; x <= w; x += 18) {
         const wx = x + worldPx;
-        const yy = y + Math.sin(wx * 0.03 + clock * 2 + k) * 3;
+        const yy = y + Math.sin(wx * 0.025 + clock * 2.1 + k) * 3.5;
         if (x === 0) ctx.moveTo(x, yy);
         else ctx.lineTo(x, yy);
       }
       ctx.stroke();
+    }
+    // Lấp lánh nắng trên sóng
+    ctx.fillStyle = 'rgba(224,242,254,0.45)';
+    for (let i = 0; i < 18; i++) {
+      const sx = (((hash(i * 19) * 1400 - worldPx * 0.9 + clock * 14) % w) + w) % w;
+      const sy = top + 14 + hash(i * 31) * (trackH - 10);
+      const sw = 12 + Math.sin(clock * 4 + i * 2) * 8;
+      ctx.beginPath();
+      ctx.ellipse(sx, sy, Math.max(4, sw), 2.2, 0, 0, Math.PI * 2);
+      ctx.fill();
     }
 
     const lanes = engine ? engine.lanes : 6;
@@ -566,18 +600,86 @@ export class RaceRenderer {
       ctx.setLineDash([]);
     }
 
-    // ----- Bến xuất phát (gỗ) -----
+    // ----- Bến xuất phát (cầu gỗ vàng ấm có trụ & dây thừng + phao cứu sinh) -----
     const xs = X(0);
     if (xs > 0) {
-      ctx.fillStyle = '#a16207';
+      // bóng nước dưới cầu gỗ
+      ctx.fillStyle = 'rgba(7,40,86,0.4)';
+      ctx.fillRect(0, bottom - 2, xs + 10, 14);
+      const wood = ctx.createLinearGradient(0, top, xs, top);
+      wood.addColorStop(0, '#b45309');
+      wood.addColorStop(0.65, '#d97706');
+      wood.addColorStop(1, '#f59e0b');
+      ctx.fillStyle = wood;
       ctx.fillRect(0, top, xs, trackH);
-      ctx.strokeStyle = 'rgba(0,0,0,.35)';
-      ctx.lineWidth = 2;
-      for (let y = top; y < bottom; y += 16) {
+      // ván gỗ ngang
+      for (let y = top, idx = 0; y < bottom; y += 20, idx++) {
+        if (idx % 2) {
+          ctx.fillStyle = 'rgba(120,53,15,0.12)';
+          ctx.fillRect(0, y, xs, Math.min(20, bottom - y));
+        }
+        ctx.strokeStyle = 'rgba(92,38,8,0.45)';
+        ctx.lineWidth = 2;
         ctx.beginPath();
         ctx.moveTo(0, y);
         ctx.lineTo(xs, y);
         ctx.stroke();
+      }
+      // lan can trụ gỗ & dây thừng phía trên
+      ctx.strokeStyle = '#fef3c7';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      for (let px = 14; px < xs - 6; px += 76) {
+        const nx = Math.min(xs - 8, px + 76);
+        ctx.moveTo(px, top - 16);
+        ctx.quadraticCurveTo((px + nx) / 2, top - 6, nx, top - 16);
+      }
+      ctx.stroke();
+      for (let px = 14; px < xs; px += 76) {
+        ctx.fillStyle = '#92400e';
+        ctx.strokeStyle = '#451a03';
+        ctx.lineWidth = 2;
+        rr(ctx, px - 6, top - 28, 12, 32, 4);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.arc(px, top - 28, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+      // phao cứu sinh trắng-đỏ ở góc cầu gỗ
+      if (xs > 60) {
+        const lx = Math.max(28, xs - 46);
+        const ly = top + 20;
+        ctx.save();
+        ctx.lineWidth = 8;
+        ctx.strokeStyle = '#fff';
+        ctx.beginPath();
+        ctx.arc(lx, ly, 12, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#ef4444';
+        for (let a = 0; a < 4; a++) {
+          ctx.beginPath();
+          ctx.arc(lx, ly, 12, a * (Math.PI / 2) + 0.15, a * (Math.PI / 2) + 0.72);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      // biển "XUẤT PHÁT" gọn gàng
+      ctx.fillStyle = '#1d4ed8';
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2.5;
+      const bw = Math.min(148, xs - 16);
+      if (bw > 70) {
+        rr(ctx, Math.max(8, xs - bw - 12), top - 56, bw, 28, 14);
+        ctx.fill();
+        ctx.stroke();
+        ctx.font = '700 12px Bungee, Fredoka, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#fff';
+        ctx.fillText('🏁 XUẤT PHÁT', Math.max(8, xs - bw - 12) + bw / 2, top - 42);
       }
     }
 
@@ -656,14 +758,8 @@ export class RaceRenderer {
       ctx.fillText(`${m * 10}%`, mx, bottom + 6);
     }
 
-    // vạch xuất phát
-    this.line(ctx, X(0), top, trackH, 8);
-    ctx.font = '700 16px Bungee, Fredoka, sans-serif';
-    ctx.textBaseline = 'alphabetic';
-    ctx.textAlign = 'center';
-    ctx.fillStyle = '#fff';
-    const sx0 = X(0);
-    if (sx0 > -200 && sx0 < w + 200) ctx.fillText('⚓ XUẤT PHÁT', sx0, top - 30);
+    // vạch xuất phát kẻ caro sắc nét
+    this.line(ctx, X(0), top, trackH, 9);
 
     // ----- Hải đăng (đích) -----
     const fx = X(1);
@@ -672,6 +768,20 @@ export class RaceRenderer {
       const tx0 = fx;
       const tTop = 8;
       const tBot = bottom + 10;
+      // đồi cỏ xanh mướt dưới chân hải đăng
+      ctx.fillStyle = '#22c55e';
+      ctx.beginPath();
+      ctx.moveTo(tx0 - 46, top + 6);
+      ctx.quadraticCurveTo(tx0 - 14, top - 28, tx0 + tw * 0.5, top - 16);
+      ctx.quadraticCurveTo(tx0 + tw + 24, top - 30, tx0 + tw + 68, top + 10);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#16a34a';
+      ctx.beginPath();
+      ctx.arc(tx0 - 18, top + 4, 18, Math.PI, Math.PI * 2);
+      ctx.arc(tx0 + tw + 18, top + 4, 22, Math.PI, Math.PI * 2);
+      ctx.fill();
+
       // thân tháp
       const topW = tw * 0.62;
       ctx.beginPath();
@@ -882,21 +992,23 @@ export class RaceRenderer {
       drawVehicle(ctx, r, cx + wob, y, size, clock);
 
       if (tags(r)) {
-        const fs = clamp(size * 0.42, 10, 17);
+        const fs = clamp(size * 0.36, 10, 15);
         ctx.font = `700 ${fs}px Fredoka, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        const tw2 = ctx.measureText(r.code).width + 12;
-        const th = fs + 6;
-        const tx = cx - size * 0.75 - tw2 / 2;
-        ctx.fillStyle = r.place <= 3 ? '#facc15' : r.color;
-        rr(ctx, tx - tw2 / 2, y - th / 2, tw2, th, th / 2);
+        const tw2 = ctx.measureText(r.code).width + 16;
+        const th = fs + 8;
+        // Nhãn trắng viền màu nổi bật ngay phía trên đầu xe/người bơi
+        const tx = cx;
+        const ty = y - size * 0.62 - th / 2;
+        ctx.fillStyle = 'rgba(255,255,255,0.96)';
+        rr(ctx, tx - tw2 / 2, ty - th / 2, tw2, th, th / 2);
         ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = r.place === 1 ? '#dc2626' : r.color;
         ctx.stroke();
-        ctx.fillStyle = r.place <= 3 ? '#111' : '#fff';
-        ctx.fillText(r.code, tx, y + 1);
+        ctx.fillStyle = '#122048';
+        ctx.fillText(r.code, tx, ty + 0.5);
       }
       if (r.stallT > 0 && (n <= 50 || r.place <= 10)) {
         ctx.font = `${clamp(size * 0.9, 18, 40)}px ${EMOJI_FONT}`;
@@ -910,10 +1022,12 @@ export class RaceRenderer {
         ctx.fillText('🔥', cx - size * 0.1, y - size * 0.55);
       }
       if (r.place === 1 && !r.finished && racing) {
-        ctx.font = `${clamp(size * 0.6, 14, 28)}px ${EMOJI_FONT}`;
+        const fs = clamp(size * 0.36, 10, 15);
+        const th = fs + 8;
+        ctx.font = `${clamp(size * 0.62, 14, 28)}px ${EMOJI_FONT}`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'bottom';
-        ctx.fillText('👑', cx + size * 0.2, y - size * 0.75);
+        ctx.fillText('👑', cx, y - size * 0.62 - (tags(r) ? th + 2 : 2));
       }
       if (r.finished && r.place <= 3) {
         ctx.font = `${clamp(size * 0.9, 20, 42)}px ${EMOJI_FONT}`;
@@ -945,50 +1059,7 @@ export class RaceRenderer {
     ctx.globalAlpha = 1;
     this.particles = alive;
 
-    // ----- Minimap -----
-    const mx0 = 24;
-    const mx1 = w - 24;
-    const my = h - 16;
-    ctx.fillStyle = 'rgba(0,0,0,.45)';
-    rr(ctx, mx0 - 8, my - 9, mx1 - mx0 + 16, 18, 9);
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(255,255,255,.5)';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(mx0, my);
-    ctx.lineTo(mx1, my);
-    ctx.stroke();
-    ctx.strokeStyle = '#fde68a';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(mx0 + SEA_END * (mx1 - mx0), my);
-    ctx.lineTo(mx1, my);
-    ctx.stroke();
-    ctx.strokeStyle = '#facc15';
-    ctx.lineWidth = 2;
-    const cl = mx0 + clamp(this.camLeft, 0, 1) * (mx1 - mx0);
-    const cr = mx0 + clamp(this.camLeft + this.span, 0, 1.05) * (mx1 - mx0);
-    ctx.strokeRect(cl, my - 7, Math.max(6, cr - cl), 14);
-    ctx.font = '13px ' + EMOJI_FONT;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#fff';
-    ctx.fillText('🗼', mx1 + 4, my);
-    const dotR = n > 100 ? 2 : 3.5;
-    for (const r of engine.racers) {
-      ctx.fillStyle = r.color;
-      ctx.beginPath();
-      ctx.arc(mx0 + clamp(r.p, 0, 1) * (mx1 - mx0), my + ((r.lane % 3) - 1) * 0.5, dotR, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    const l = engine.order[0];
-    ctx.fillStyle = '#facc15';
-    ctx.strokeStyle = '#111';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.arc(mx0 + clamp(l.p, 0, 1) * (mx1 - mx0), my, 5.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
+    // ----- Minimap được vẽ trực tiếp bằng thanh HUD bóng bẩy phía dưới -----
   }
 
   private line(ctx: CanvasRenderingContext2D, x: number, top: number, hgt: number, sq: number) {

@@ -251,104 +251,207 @@ export default function RaceScreen(props: Props) {
   const winners = rec ? winnersOf(rec) : [];
   const awards = rec ? awardsOf(rec) : [];
 
+  const topPrizes = prizes.slice(0, 3);
+  const prizePillCls = [
+    'bg-gradient-to-b from-[#fff7cc] to-[#ffe066] border-[#fff3a1] text-[#122048] shadow-[0_3px_0_#b45309,0_4px_12px_rgba(255,212,59,0.45)]',
+    'bg-gradient-to-b from-[#e0f2fe] to-[#7dd3fc] border-[#e0f2fe] text-[#0c4a6e] shadow-[0_3px_0_#0369a1,0_4px_12px_rgba(56,189,248,0.4)]',
+    'bg-gradient-to-b from-[#ffedd5] to-[#fdba74] border-[#ffedd5] text-[#7c2d12] shadow-[0_3px_0_#c2410c,0_4px_12px_rgba(251,146,60,0.4)]',
+  ];
+  const latestMsg = ticker[ticker.length - 1];
+
   return (
-    <div className="flex h-screen flex-col bg-[#1b1340] text-white">
-      {/* Thanh trên */}
-      <div className="flex flex-wrap items-center gap-3 border-b-4 border-black bg-[#2d1b69] px-4 py-2">
-        <div className="font-display text-xl">⛵ VƯỢT BIỂN LEO HẢI ĐĂNG 🗼</div>
+    <div className="flex h-screen flex-col overflow-hidden bg-[#0284c7] text-white">
+      {/* Thanh Header bóng bẩy xanh biển */}
+      <header className="race-topbar relative z-20 flex flex-wrap items-center gap-2.5 px-3 py-2 md:px-4">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 border-yellow-200 bg-gradient-to-br from-amber-300 to-amber-600 text-2xl shadow-[0_3px_0_#78350f,0_0_14px_rgba(253,224,71,0.6)]">
+            ☸️
+          </span>
+          <div className="leading-none">
+            <div className="font-display text-sm tracking-wide text-white hero-title-shadow md:text-base">
+              VƯỢT BIỂN
+            </div>
+            <div className="font-display text-sm tracking-wide hero-gold-text md:text-base">
+              LEO HẢI ĐĂNG
+            </div>
+          </div>
+        </div>
+
+        {/* 3 huy hiệu giải thưởng giữa thanh header */}
         {phase === 'idle' && config.raceMode === 'perPrize' ? (
           <select
-            className="rounded-lg border-2 border-black bg-yellow-300 px-2 py-1 font-semibold text-black"
+            className="rounded-full border-2 border-yellow-200 bg-yellow-300 px-3 py-1 text-sm font-bold text-[#122048] shadow"
             value={prize?.id ?? ''}
             onChange={(e) => setConfig({ ...config, currentPrizeId: e.target.value })}
           >
             {prizes.map((p) => (
               <option key={p.id} value={p.id}>
-                {p.name} – Top {p.count}
+                {p.icon} {p.name} – {p.gift} (Top {p.count})
               </option>
             ))}
           </select>
         ) : (
-          <div className="rounded-lg border-2 border-black bg-yellow-300 px-3 py-1 font-bold text-black">
-            🏆 {tiers.length > 1 ? `${tiers.length} giải` : tiers[0]?.name} – Top {need}
+          <div className="mx-auto hidden flex-wrap items-center justify-center gap-2 lg:flex">
+            {topPrizes.map((p, idx) => (
+              <div
+                key={p.id}
+                className={`flex items-center gap-2 rounded-full border-2 px-3.5 py-1 text-left ${prizePillCls[idx] ?? prizePillCls[1]}`}
+              >
+                <span className="text-xl leading-none">{p.icon}</span>
+                <div className="leading-tight">
+                  <div className="text-[11px] font-extrabold uppercase opacity-80">{p.name}</div>
+                  <div className="text-xs font-bold">{p.gift}</div>
+                </div>
+              </div>
+            ))}
           </div>
         )}
-        <div className="text-sm font-semibold text-sky-200">
-          {engineRef.current?.racers.length ?? n} tay đua · ⏱ {hud.time.toFixed(1)}s
-        </div>
-        <div className="ml-auto flex gap-2 text-[#1b1340]">
+
+        <div className="ml-auto flex items-center gap-2 text-[#122048]">
+          <span className="hidden rounded-full border border-white/40 bg-white/15 px-3 py-1 text-xs font-bold text-white sm:inline-flex">
+            👥 {engineRef.current?.racers.length ?? n}
+          </span>
           <ToolbarButtons muted={muted} setMuted={setMuted} />
-          <button className="btn" onClick={() => onExit('setup')} disabled={phase === 'countdown' || phase === 'racing'}>
-            ⚙️ Setup
+          <button
+            className="btn btn-yellow !h-9 !w-9 !p-0 text-base font-extrabold"
+            title="Quay về Setup"
+            onClick={() => onExit('setup')}
+            disabled={phase === 'countdown' || phase === 'racing'}
+          >
+            ✕
           </button>
         </div>
-      </div>
+      </header>
 
-      {/* Đường đua */}
+      {/* Đường đua Canvas toàn màn hình */}
       <div ref={boxRef} className="relative min-h-0 flex-1 overflow-hidden">
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
 
-        {/* Live leaderboard */}
+        {/* Bảng xếp hạng Top 5 trực tiếp (kính xanh hoàng gia) */}
         {(phase === 'racing' || phase === 'finished') && (
-          <div className="absolute right-3 top-[84px] w-64 rounded-2xl border-4 border-black bg-black/70 p-2 text-white shadow-xl backdrop-blur">
-            <div className="mb-1 text-center font-display text-sm text-yellow-300">🏅 TOP 5 TRỰC TIẾP</div>
-            <div className="relative" style={{ height: 5 * 40 }}>
-              {hud.top.map((r, i) => (
-                <div
-                  key={r.code}
-                  className="absolute left-0 right-0 flex h-9 items-center gap-2 rounded-lg px-2 transition-transform duration-300"
-                  style={{ transform: `translateY(${i * 40}px)`, background: i === 0 ? '#facc15' : 'rgba(255,255,255,.12)', color: i === 0 ? '#111' : '#fff' }}
-                >
-                  <span className="w-5 text-center font-display">{i + 1}</span>
-                  <span className="min-w-0 flex-1 truncate text-sm font-bold">
-                    {r.code}
-                    {r.name && <span className="ml-1 text-xs font-medium opacity-70">{r.name}</span>}
-                  </span>
-                  <span className="text-xs font-bold">{r.finished ? '🏁' : `${Math.round(r.p * 100)}%`}</span>
-                </div>
-              ))}
+          <div className="race-lb absolute right-3 top-[94px] z-10 w-64 rounded-2xl p-2.5 text-white backdrop-blur-md">
+            <div className="mb-2 flex items-center justify-center gap-1.5 font-display text-sm tracking-wide text-yellow-300 drop-shadow">
+              <span>🏆</span>
+              <span>TOP 5 TRỰC TIẾP</span>
+            </div>
+            <div className="relative" style={{ height: 5 * 42 }}>
+              {hud.top.map((r, i) => {
+                const badgeBg =
+                  i === 0
+                    ? 'bg-gradient-to-b from-yellow-200 to-amber-500 text-[#122048] border-yellow-100'
+                    : i === 1
+                    ? 'bg-gradient-to-b from-slate-100 to-slate-400 text-[#122048] border-white'
+                    : i === 2
+                    ? 'bg-gradient-to-b from-orange-200 to-amber-700 text-white border-orange-200'
+                    : 'bg-gradient-to-b from-sky-400 to-blue-700 text-white border-sky-200';
+                return (
+                  <div
+                    key={r.code}
+                    className={`absolute left-0 right-0 flex h-9 items-center gap-2 rounded-full border px-1.5 transition-transform duration-300 ${
+                      i === 0
+                        ? 'border-yellow-100 bg-gradient-to-r from-amber-300 via-yellow-300 to-amber-400 text-[#122048] shadow-[0_0_16px_rgba(250,204,21,0.55)]'
+                        : 'border-white/20 bg-white/10 text-white'
+                    }`}
+                    style={{ transform: `translateY(${i * 42}px)` }}
+                  >
+                    <span
+                      className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border font-display text-xs shadow ${badgeBg}`}
+                    >
+                      {i + 1}
+                    </span>
+                    <span className="min-w-0 flex-1 truncate text-sm font-bold">
+                      {r.code}
+                      {r.name && r.name !== r.code && (
+                        <span className="ml-1 text-xs font-medium opacity-70">{r.name}</span>
+                      )}
+                    </span>
+                    <span className="pr-1.5 text-xs font-extrabold">
+                      {r.finished ? '🏁' : `${Math.round(r.p * 100)}%`}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
 
-        {/* Ticker bình luận */}
-        {phase === 'racing' && ticker.length > 0 && (
-          <div className="absolute inset-x-3 bottom-12 flex items-center gap-3 overflow-hidden rounded-full border-4 border-black bg-white/90 px-4 py-1.5 text-[#1b1340] shadow-lg">
-            <span className="shrink-0 font-display text-sm text-pink-500">📢 TRỰC TIẾP</span>
-            <div className="flex min-w-0 flex-1 justify-end gap-6 overflow-hidden whitespace-nowrap">
-              {ticker.map((m, i) => (
-                <span key={m.id} className={`animate-slidein ${i === ticker.length - 1 ? 'text-lg font-bold' : 'text-sm opacity-50'}`}>
-                  {m.text}
-                </span>
-              ))}
-            </div>
+        {/* Thanh HUD phía dưới: Trực tiếp + Thanh tiến độ + Bình luận */}
+        <div className="pointer-events-none absolute inset-x-3 bottom-2.5 z-10 flex flex-wrap items-center gap-2.5">
+          {/* Pill TRỰC TIẾP + thời gian */}
+          <div className="flex shrink-0 items-center gap-2 rounded-full border-2 border-sky-200 bg-gradient-to-b from-blue-600 to-blue-900 px-3 py-1 text-xs font-bold text-white shadow-[0_4px_14px_rgba(4,16,48,0.55)] md:text-sm">
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white text-sm shadow">
+              ⏱
+            </span>
+            <span className="font-display tracking-wide">TRỰC TIẾP</span>
+            <span className="rounded-full bg-black/25 px-2 py-0.5 font-mono text-xs text-yellow-200">
+              {hud.time.toFixed(1)}s
+            </span>
           </div>
-        )}
+
+          {/* Thanh tiến độ lấp lánh dẫn tới cờ đích */}
+          <div className="relative flex h-9 min-w-[140px] flex-1 items-center rounded-full border-2 border-sky-200/90 bg-[#082f6e]/85 px-3 shadow-[inset_0_2px_6px_rgba(0,0,0,0.45),0_4px_14px_rgba(4,16,48,0.4)] backdrop-blur-sm">
+            <div className="relative h-3 w-full rounded-full bg-white/15">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-sky-400 via-yellow-300 to-amber-500 shadow-[0_0_12px_rgba(253,224,71,0.7)] transition-[width] duration-150"
+                style={{ width: `${Math.round(hud.pct * 100)}%` }}
+              />
+              <span
+                className="absolute top-1/2 -translate-x-1/2 -translate-y-1/2 text-xl drop-shadow-[0_2px_4px_rgba(0,0,0,0.6)] transition-[left] duration-150"
+                style={{ left: `${Math.max(3, Math.min(97, hud.pct * 100))}%` }}
+              >
+                {config.theme === 'swim' ? '🏊' : config.theme === 'speed' ? '🚤' : config.theme === 'random' ? '🐬' : '⛵'}
+              </span>
+            </div>
+            <span className="ml-2 text-lg">🏁</span>
+          </div>
+
+          {/* Pill bình luận trực tiếp */}
+          <div className="flex max-w-full shrink-0 items-center gap-2 rounded-full border-2 border-white bg-white/95 px-4 py-1.5 text-[#122048] shadow-[0_4px_16px_rgba(4,16,48,0.45)] sm:max-w-sm">
+            <span className="text-base">🚀</span>
+            <span key={latestMsg?.id ?? 'idle'} className="animate-slidein truncate text-xs font-bold md:text-sm">
+              {latestMsg?.text ??
+                (phase === 'idle'
+                  ? 'Sẵn sàng xuất phát!'
+                  : phase === 'finished'
+                  ? 'Đã có chủ nhân các giải thưởng!'
+                  : 'Các tay đua đang tranh tài quyết liệt!')}
+            </span>
+          </div>
+        </div>
 
         {/* Chờ xuất phát */}
         {phase === 'idle' && (
-          <div className="absolute inset-0 flex items-center justify-center bg-black/25">
+          <div className="absolute inset-0 flex items-center justify-center bg-[#062a68]/20">
             {canStart ? (
-              <button className="btn btn-primary animate-floaty !rounded-3xl !px-10 !py-5 font-display text-3xl" onClick={start}>
-                🚦 XUẤT PHÁT <span className="ml-2 text-sm font-body opacity-80">(Space)</span>
+              <button
+                className="btn btn-primary animate-floaty !px-10 !py-4 font-display text-2xl tracking-wide md:text-3xl"
+                onClick={start}
+              >
+                🚦 XUẤT PHÁT <span className="ml-2 font-body text-sm font-bold opacity-90">(Space)</span>
               </button>
             ) : (
-              <div className="card max-w-md text-center text-[#1b1340]">
+              <div className="card max-w-md text-center text-[#122048]">
                 <div className="mb-1 text-4xl">😅</div>
                 <b>Không đủ tay đua!</b>
                 <p className="text-sm">
-                  Cần ít nhất {need} người, hiện chỉ có {n}. Hãy nhập thêm danh sách (hoặc quét barcode), giảm số người nhận giải, hoặc bỏ chọn “loại người đã trúng”.
+                  Cần ít nhất {need} người, hiện chỉ có {n}. Hãy nhập thêm danh sách (hoặc mời quét mã QR), giảm số người nhận giải, hoặc bỏ chọn “loại người đã trúng”.
                 </p>
               </div>
             )}
           </div>
         )}
 
-        {/* Đếm ngược */}
+        {/* Đếm ngược 3 - 2 - 1 - GO! kiểu splash vàng rực */}
         {count && (
-          <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-            <div key={count} className="animate-pop font-display text-[18vw] leading-none text-yellow-300 drop-shadow-[8px_8px_0_#000] [-webkit-text-stroke:6px_#000] [paint-order:stroke_fill]">
-              {count}
+          <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
+            <div className="relative flex items-center justify-center">
+              <div className="absolute h-[26vw] w-[26vw] rounded-full bg-sky-100/35 blur-2xl" />
+              <div
+                key={count}
+                className="go-text animate-pop relative font-display text-[17vw] leading-none tracking-wider"
+              >
+                {count}
+              </div>
             </div>
           </div>
         )}

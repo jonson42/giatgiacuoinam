@@ -111,6 +111,28 @@ body {
     0 16px 30px rgba(8, 22, 66, 0.42);
 }
 
+.race-topbar {
+  background: linear-gradient(180deg, #0b5ed7 0%, #0a49b5 60%, #083b96 100%);
+  border-bottom: 3px solid rgba(186, 230, 253, 0.75);
+  box-shadow: 0 6px 24px rgba(5, 22, 68, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.race-lb {
+  background: linear-gradient(180deg, rgba(14, 74, 168, 0.9) 0%, rgba(8, 43, 112, 0.94) 100%);
+  border: 3px solid rgba(186, 230, 253, 0.92);
+  box-shadow: 0 0 24px rgba(56, 189, 248, 0.45), 0 12px 30px rgba(4, 16, 48, 0.55);
+}
+
+.go-text {
+  background: linear-gradient(180deg, #fff9a8 0%, #ffe033 45%, #ff8a00 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-stroke: 6px #7c2d12;
+  paint-order: stroke fill;
+  filter: drop-shadow(0 8px 0 rgba(18, 32, 72, 0.65)) drop-shadow(0 0 32px rgba(255, 212, 59, 0.85));
+}
+
 .scroll-thin::-webkit-scrollbar {
   width: 8px;
 }
