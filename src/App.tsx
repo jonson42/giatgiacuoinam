@@ -39,6 +39,20 @@ function HostApp() {
   const [prizes, setPrizes] = usePersisted<Prize[]>('prizes', DEFAULT_PRIZES);
   const [config, setConfig] = usePersisted<Config>('config', DEFAULT_CONFIG);
   const [history, setHistory] = usePersisted<RaceRecord[]>('history', []);
+
+  // Tự chuyển mặc định 1 lần từ 'sail' cũ sang 'swim' (Người bơi) cho trình duyệt đã lưu cache trước đó
+  useEffect(() => {
+    try {
+      const flag = 'fepv.race.v2.swimDefaulted';
+      if (!localStorage.getItem(flag)) {
+        localStorage.setItem(flag, '1');
+        setConfig((c) => (c.theme === 'sail' ? { ...c, theme: 'swim' } : c));
+      }
+    } catch {
+      /* ignore */
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [muted, setMuted] = usePersisted<boolean>('muted', false);
   const [room, setRoom] = usePersisted<RoomInfo>('room', createRoom());
   const [baseUrl, setBaseUrl] = usePersisted<string>('qrBaseUrl', '');

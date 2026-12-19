@@ -204,12 +204,19 @@ function drawVehicle(ctx: CanvasRenderingContext2D, r: Racer, x: number, y: numb
     const bob = Math.sin(clock * 5 + r.lane) * 1.8;
     ctx.translate(0, bob);
 
-    // gợn nước phía sau
-    ctx.strokeStyle = 'rgba(255,255,255,.75)';
-    ctx.lineWidth = 2;
+    // chùm bọt nước tung trắng xóa phía sau giống ảnh mẫu
+    ctx.fillStyle = 'rgba(224,242,254,0.85)';
     ctx.beginPath();
-    ctx.arc(-20, 4 + kick * 2, 5, Math.PI * 0.7, Math.PI * 1.4);
-    ctx.stroke();
+    ctx.ellipse(-20, 7 + kick * 1.2, 16, 4.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,0.92)';
+    ctx.beginPath();
+    ctx.ellipse(-16, 5 - kick * 1.2, 11, 3.2, -0.1, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(-28, 2 + kick * 3, 2.5, 0, Math.PI * 2);
+    ctx.arc(-24, -1 - kick * 2, 2, 0, Math.PI * 2);
+    ctx.fill();
 
     // chân đập nước phía sau
     ctx.strokeStyle = '#fcd9b6';
@@ -265,13 +272,23 @@ function drawVehicle(ctx: CanvasRenderingContext2D, r: Racer, x: number, y: numb
     ctx.fill();
     ctx.stroke();
 
-    // mũ bơi màu riêng
+    // mũ bơi màu riêng có ánh bóng
     ctx.fillStyle = r.color;
     ctx.beginPath();
-    ctx.arc(14, -6, 9.8, Math.PI * 0.92, Math.PI * 2.08);
+    ctx.arc(14, -6, 10.2, Math.PI * 0.9, Math.PI * 2.1);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.45)';
+    ctx.beginPath();
+    ctx.ellipse(11, -11, 4.5, 2, -0.35, 0, Math.PI * 2);
+    ctx.fill();
+
+    // má hồng dễ thương
+    ctx.fillStyle = 'rgba(251,113,133,0.6)';
+    ctx.beginPath();
+    ctx.ellipse(16.5, 0.5, 2.4, 1.3, 0, 0, Math.PI * 2);
+    ctx.fill();
 
     // kính bơi to ngộ nghĩnh
     ctx.fillStyle = '#7dd3fc';

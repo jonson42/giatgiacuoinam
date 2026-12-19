@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { Config, Entry, Prize, RaceRecord } from '../types';
+import type { Config, Entry, Prize, RaceRecord, Theme } from '../types';
 import type { WinnerSummary } from '../lib/room';
 import { RaceEngine, shuffle } from '../lib/engine';
 import { RaceRenderer } from '../lib/renderer';
-import { DURATIONS } from '../lib/constants';
+import { DURATIONS, THEMES } from '../lib/constants';
 import { sfx } from '../lib/audio';
 import { awardsOf, winnersOf } from '../lib/storage';
 import Confetti from './Confetti';
@@ -421,14 +421,28 @@ export default function RaceScreen(props: Props) {
 
         {/* Chờ xuất phát */}
         {phase === 'idle' && (
-          <div className="absolute inset-0 flex items-center justify-center bg-[#062a68]/20">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 bg-[#062a68]/20 p-4">
             {canStart ? (
-              <button
-                className="btn btn-primary animate-floaty !px-10 !py-4 font-display text-2xl tracking-wide md:text-3xl"
-                onClick={start}
-              >
-                🚦 XUẤT PHÁT <span className="ml-2 font-body text-sm font-bold opacity-90">(Space)</span>
-              </button>
+              <>
+                <button
+                  className="btn btn-primary animate-floaty !px-10 !py-4 font-display text-2xl tracking-wide md:text-3xl"
+                  onClick={start}
+                >
+                  🚦 XUẤT PHÁT <span className="ml-2 font-body text-sm font-bold opacity-90">(Space)</span>
+                </button>
+                {/* Chuyển nhanh nhân vật ngay trên màn hình đua */}
+                <div className="glass-bar inline-flex flex-wrap items-center justify-center gap-1.5 !p-1.5">
+                  {(Object.keys(THEMES) as Theme[]).map((k) => (
+                    <button
+                      key={k}
+                      className={`btn !px-3 !py-1 text-xs md:text-sm ${config.theme === k ? 'btn-primary' : '!border-transparent bg-white/70 !shadow-none hover:bg-white'}`}
+                      onClick={() => setConfig({ ...config, theme: k })}
+                    >
+                      {THEMES[k].icon} {THEMES[k].label}
+                    </button>
+                  ))}
+                </div>
+              </>
             ) : (
               <div className="card max-w-md text-center text-[#122048]">
                 <div className="mb-1 text-4xl">😅</div>
