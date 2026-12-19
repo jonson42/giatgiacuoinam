@@ -15,7 +15,7 @@ export function ToolbarButtons({ muted, setMuted }: { muted: boolean; setMuted: 
   return (
     <>
       <button
-        className="btn btn-yellow"
+        className="btn btn-yellow !px-4 !py-1.5 text-sm"
         title="Bật/tắt âm thanh"
         onClick={() => {
           sfx.setMuted(!muted);
@@ -25,8 +25,8 @@ export function ToolbarButtons({ muted, setMuted }: { muted: boolean; setMuted: 
       >
         {muted ? '🔇 Tắt tiếng' : '🔊 Âm thanh'}
       </button>
-      <button className="btn btn-yellow" title="Toàn màn hình" onClick={toggleFs}>
-        {fs ? '🗗 Thu nhỏ' : '⛶ Toàn màn hình'}
+      <button className="btn btn-yellow !px-4 !py-1.5 text-sm" title="Toàn màn hình" onClick={toggleFs}>
+        {fs ? '🗗 Thu nhỏ' : '🌙 Toàn màn hình'}
       </button>
     </>
   );

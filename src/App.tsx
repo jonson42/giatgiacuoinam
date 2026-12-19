@@ -227,14 +227,20 @@ function HostApp() {
   ];
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-6xl flex-col p-4 md:p-5">
-      {/* Header gọn gàng */}
-      <header className="mb-4 flex flex-wrap items-center gap-3">
+    <div className="mx-auto flex min-h-screen max-w-6xl flex-col px-4 py-3 md:px-6 md:py-4">
+      {/* Header đẳng cấp với logo la bàn + nút vàng bóng */}
+      <header className="mb-3 flex flex-wrap items-center gap-3">
         <button
           onClick={() => setTab('lobby')}
-          className="text-left font-display text-2xl text-[#1b1340] drop-shadow-[3px_3px_0_#fff] transition hover:scale-[1.01] md:text-3xl"
+          className="flex items-center gap-3 text-left transition hover:scale-[1.01]"
         >
-          ⛵ VƯỢT BIỂN LEO HẢI ĐĂNG 🗼
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-yellow-200 bg-gradient-to-br from-[#0f296b] via-[#1d4ed8] to-[#0284c7] text-2xl shadow-[0_0_20px_rgba(253,224,71,0.65),0_4px_10px_rgba(0,0,0,0.45)]">
+            🧭
+          </span>
+          <span className="font-display text-2xl leading-none tracking-wide md:text-3xl lg:text-[2.1rem]">
+            <span className="hero-title-shadow text-white">VƯỢT BIỂN </span>
+            <span className="hero-gold-text">LEO HẢI ĐĂNG</span>
+          </span>
         </button>
 
         <div className="ml-auto flex flex-wrap items-center gap-2">
@@ -242,22 +248,20 @@ function HostApp() {
         </div>
       </header>
 
-      {/* Thanh Tab điều hướng chính */}
-      <nav className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border-4 border-[#1b1340] bg-white/90 p-2 shadow-[5px_5px_0_#1b1340] backdrop-blur">
-        <div className="flex flex-wrap gap-2">
+      {/* Thanh Tab viên thuốc nổi giống giao diện game */}
+      <nav className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap gap-2.5">
           {tabs.map((t) => (
             <button
               key={t.id}
               onClick={() => setTab(t.id)}
-              className={`btn !rounded-xl !px-4 !py-1.5 text-sm md:text-base ${
-                tab === t.id ? 'btn-primary' : '!border-[#1b1340]/20 bg-slate-50 !shadow-none hover:bg-slate-100'
-              }`}
+              className={`pill-tab text-sm md:text-base ${tab === t.id ? 'pill-tab-active' : ''}`}
             >
               <span>{t.label}</span>
               {t.badge != null && t.badge > 0 && (
                 <span
-                  className={`rounded-full px-1.5 py-0.5 text-xs font-bold leading-none ${
-                    tab === t.id ? 'bg-white text-pink-600' : 'bg-[#1b1340] text-white'
+                  className={`flex h-6 min-w-[24px] items-center justify-center rounded-full px-1.5 text-xs font-extrabold leading-none ${
+                    tab === t.id ? 'bg-white text-pink-600' : 'bg-[#1d4ed8] text-white shadow-sm'
                   }`}
                 >
                   {t.badge}
@@ -267,22 +271,20 @@ function HostApp() {
           ))}
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          {tab !== 'lobby' && (
-            <button className="btn btn-yellow !px-3.5 !py-1.5 text-sm" onClick={() => setQrOpen(true)}>
+        {tab !== 'lobby' && (
+          <div className="flex flex-wrap gap-2">
+            <button className="btn btn-yellow !px-4 !py-1.5 text-sm" onClick={() => setQrOpen(true)}>
               📱 Mã QR ({room.code})
             </button>
-          )}
-          {tab !== 'lobby' && (
             <button
-              className="btn btn-green !px-4 !py-1.5 text-sm md:text-base"
+              className="btn btn-green !px-5 !py-1.5 text-sm md:text-base"
               disabled={pool.length === 0 || prizes.length === 0}
               onClick={startRace}
             >
               🚦 Vào đường đua ({pool.length})
             </button>
-          )}
-        </div>
+          </div>
+        )}
       </nav>
 
       {/* Nội dung theo tab */}

@@ -7,7 +7,7 @@ import { DURATIONS } from '../lib/constants';
 import { sfx } from '../lib/audio';
 import { awardsOf, winnersOf } from '../lib/storage';
 import Confetti from './Confetti';
-import PrizeHugger from './PrizeHugger';
+import PrizeArt from './PrizeArt';
 import { ToolbarButtons } from './ToolbarButtons';
 
 type Phase = 'idle' | 'countdown' | 'racing' | 'finished';
@@ -380,36 +380,44 @@ export default function RaceScreen(props: Props) {
                       const isFirst = a.overall === 1;
                       const isSecond = a.overall === 2;
                       const medal = a.overall === 1 ? '🥇' : a.overall === 2 ? '🥈' : '🥉';
-                      const bg = isFirst ? 'bg-yellow-50 border-yellow-400' : isSecond ? 'bg-green-50 border-green-500' : 'bg-orange-50 border-orange-400';
+                      const cardCls = isFirst ? 'prize-card-gold' : isSecond ? 'prize-card-teal' : 'prize-card-coral';
                       return (
                         <div
                           key={a.row.code}
-                          className={`animate-pop flex flex-col items-center rounded-3xl border-4 p-4 text-[#1b1340] shadow-[6px_6px_0_#000] ${bg}`}
+                          className={`animate-pop relative flex flex-col items-center rounded-[28px] p-3 text-[#122048] ${cardCls}`}
                           style={{
                             animationDelay: `${(a.overall - 1) * 0.2}s`,
                             width: isFirst ? 280 : 240,
                             transform: isFirst ? 'translateY(-10px)' : undefined,
                           }}
                         >
-                          <div className="mb-1 flex items-center gap-1 rounded-full border-2 border-[#1b1340] bg-white px-3 py-0.5 text-sm font-bold">
+                          {isFirst && (
+                            <div className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 text-5xl drop-shadow-[0_4px_8px_rgba(180,83,9,0.55)]">
+                              👑
+                            </div>
+                          )}
+                          <div className="mb-2 flex items-center gap-1 rounded-full border-2 border-white bg-white/95 px-3 py-0.5 text-sm font-bold shadow">
                             <span>{medal}</span>
                             <span>{a.tier.name}</span>
                           </div>
-                          <PrizeHugger
-                            gift={a.tier.gift}
-                            overall={a.overall}
-                            color={colors[a.overall - 1] ?? '#3b82f6'}
-                            size={isFirst ? 132 : 112}
-                          />
-                          <div className={`mt-1 font-display leading-tight text-pink-600 ${isFirst ? 'text-4xl' : 'text-3xl'}`}>
+                          <div className={`w-full overflow-hidden rounded-[20px] border-2 border-white bg-white shadow-inner ${isFirst ? 'h-[210px]' : 'h-[175px]'}`}>
+                            <PrizeArt
+                              gift={a.tier.gift}
+                              overall={a.overall}
+                              color={colors[a.overall - 1] ?? '#3b82f6'}
+                              size={isFirst ? 210 : 175}
+                              className="h-full w-full"
+                            />
+                          </div>
+                          <div className={`mt-2 font-display leading-tight text-pink-600 ${isFirst ? 'text-4xl' : 'text-3xl'}`}>
                             {a.row.code}
                           </div>
                           {a.row.name && <div className={`font-bold ${isFirst ? 'text-xl' : 'text-lg'}`}>{a.row.name}</div>}
-                          {a.row.dept && <div className="text-xs font-semibold text-slate-500">{a.row.dept}</div>}
-                          <div className="mt-1.5 rounded-xl border-2 border-[#1b1340] bg-white px-2.5 py-1 text-sm font-bold">
+                          {a.row.dept && <div className="text-xs font-semibold text-slate-600">{a.row.dept}</div>}
+                          <div className="mt-1.5 rounded-full border-2 border-white bg-white/95 px-3 py-0.5 text-sm font-bold shadow">
                             {a.tier.icon} {a.tier.gift}
                           </div>
-                          <div className="mt-1 text-xs text-slate-500">
+                          <div className="mt-1 text-xs font-semibold text-[#122048]/70">
                             Hạng {a.overall}
                             {a.row.time != null && ` · ${a.row.time.toFixed(2)}s`}
                           </div>
@@ -440,11 +448,12 @@ export default function RaceScreen(props: Props) {
                           {a.tier.icon} {a.tier.name}
                           {a.tier.count > 1 ? ` #${a.tierRank}` : ''}
                         </div>
-                        <PrizeHugger
+                        <PrizeArt
                           gift={a.tier.gift}
                           overall={a.overall}
                           color={`hsl(${(idx * 57 + 200) % 360}, 75%, 56%)`}
-                          size={single ? 132 : 84}
+                          size={single ? 150 : 88}
+                          className="rounded-2xl"
                         />
                         <div className={`font-display text-pink-500 ${single ? 'text-5xl' : 'text-2xl'}`}>{a.row.code}</div>
                         {a.row.name && <div className={`font-bold ${single ? 'text-2xl' : 'text-sm'}`}>{a.row.name}</div>}

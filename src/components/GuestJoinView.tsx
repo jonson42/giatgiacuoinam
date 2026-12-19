@@ -9,7 +9,7 @@ import {
   type RoomStateMsg,
   type WinnerSummary,
 } from '../lib/room';
-import PrizeHugger from './PrizeHugger';
+import PrizeArt from './PrizeArt';
 
 interface Ticket {
   clientId: string;
@@ -193,7 +193,9 @@ export default function GuestJoinView({ room }: { room: RoomInfo }) {
             {raceState?.phase === 'finished' && myWin ? (
               <>
                 <div className="animate-pop font-display text-2xl text-pink-600">🎉 BẠN ĐÃ TRÚNG GIẢI! 🎉</div>
-                <PrizeHugger gift={myWin.gift} overall={myWin.overall} color="#ff5d8f" size={140} />
+                <div className="h-40 w-40 overflow-hidden rounded-3xl border-4 border-white shadow-lg">
+                  <PrizeArt gift={myWin.gift} overall={myWin.overall} color="#ff5d8f" size={160} className="h-full w-full" />
+                </div>
                 <div className="rounded-2xl border-[3px] border-[#1b1340] bg-yellow-100 px-4 py-2">
                   <div className="font-display text-lg text-[#1b1340]">
                     {myWin.icon} {myWin.prizeName}

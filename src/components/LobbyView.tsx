@@ -1,7 +1,7 @@
 import type { Config, Prize } from '../types';
 import type { ConnectionStatus } from '../lib/room';
 import { DURATIONS, THEMES } from '../lib/constants';
-import PrizeHugger from './PrizeHugger';
+import PrizeArt from './PrizeArt';
 
 interface Props {
   prizes: Prize[];
@@ -31,126 +31,168 @@ export default function LobbyView({
   const top3 = prizes.slice(0, 3);
   const podiumOrder = top3.length >= 3 ? [top3[1], top3[0], top3[2]] : top3;
   const extraPrizes = prizes.slice(3);
-  const extraCount = extraPrizes.reduce((s, p) => s + p.count, 0);
   const canPlay = poolSize > 0 && prizes.length > 0;
 
   return (
-    <div className="flex flex-col items-center gap-5">
-      {/* Thẻ hero chính - gọn trong 1 màn hình chiếu */}
-      <section className="card relative w-full overflow-hidden !bg-gradient-to-b !from-sky-100 !via-sky-50 !to-amber-50 !p-6 md:!p-8">
-        {/* Trang trí nền nhẹ */}
-        <div className="pointer-events-none absolute -right-10 -top-10 h-44 w-44 rounded-full bg-yellow-300/40 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-12 -left-10 h-44 w-44 rounded-full bg-sky-400/30 blur-2xl" />
+    <div className="flex flex-col items-center justify-center gap-4 pt-1 text-center md:gap-5">
+      {/* Thanh thống kê kính mờ gọn đẹp */}
+      <div className="glass-bar inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs font-bold md:text-sm">
+        <span className="inline-flex items-center gap-1.5">
+          <span
+            className={`h-2.5 w-2.5 rounded-full shadow-sm ${
+              connStatus === 'online'
+                ? 'bg-emerald-500 shadow-emerald-400'
+                : connStatus === 'connecting'
+                ? 'animate-pulse bg-amber-400'
+                : 'bg-red-500'
+            }`}
+          />
+          Phòng <b className="font-mono">{roomCode}</b>
+        </span>
+        <span className="hidden text-[#122048]/25 sm:inline">|</span>
+        <span>
+          👥 <b>{poolSize}/{totalEntries}</b> sẵn sàng
+        </span>
+        <span className="hidden text-[#122048]/25 sm:inline">|</span>
+        <span>
+          🏆 <b>{prizes.length}</b> hạng giải ({totalWinners} quà)
+        </span>
+        <span className="hidden text-[#122048]/25 sm:inline">|</span>
+        <span>
+          {THEMES[config.theme].icon} {THEMES[config.theme].label}
+        </span>
+        <span className="hidden text-[#122048]/25 sm:inline">|</span>
+        <span>
+          {DURATIONS[config.duration].icon} ~{DURATIONS[config.duration].sec}s
+        </span>
+      </div>
 
-        <div className="relative flex flex-col items-center text-center">
-          <div className="mb-3 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border-[3px] border-[#1b1340] bg-white px-4 py-1 text-xs font-bold shadow-[3px_3px_0_#1b1340] md:text-sm">
-            <span className="inline-flex items-center gap-1">
-              <span
-                className={`h-2.5 w-2.5 rounded-full ${
-                  connStatus === 'online' ? 'bg-emerald-500' : connStatus === 'connecting' ? 'bg-amber-400 animate-pulse' : 'bg-red-500'
-                }`}
-              />
-              Phòng <b>{roomCode}</b>
-            </span>
-            <span className="text-slate-300">•</span>
-            <span>👥 <b>{poolSize}</b>/{totalEntries} sẵn sàng</span>
-            <span className="text-slate-300">•</span>
-            <span>🏆 <b>{prizes.length}</b> hạng giải ({totalWinners} quà)</span>
-            <span className="text-slate-300">•</span>
-            <span>{THEMES[config.theme].icon} {THEMES[config.theme].label}</span>
-            <span className="text-slate-300">•</span>
-            <span>{DURATIONS[config.duration].icon} ~{DURATIONS[config.duration].sec}s</span>
-          </div>
+      {/* Tiêu đề chính trắng + vàng nổi bật */}
+      <div className="max-w-5xl px-2">
+        <h2 className="font-display text-2xl leading-tight tracking-wide text-white md:text-4xl lg:text-[2.65rem]">
+          <span className="hero-title-shadow">VƯỢT BIỂN CẢ • </span>
+          <span className="hero-gold-text">LEO ĐỈNH HẢI ĐĂNG</span>
+          <span className="hero-title-shadow"> • </span>
+          <span className="hero-gold-text">ÔM TRỌN GIẢI THƯỞNG!</span>
+        </h2>
 
-          <h2 className="font-display text-2xl text-[#1b1340] md:text-4xl">
-            Vượt biển cả · Leo đỉnh hải đăng · Ôm trọn giải thưởng!
-          </h2>
-          <p className="mt-1 max-w-2xl text-sm font-medium text-slate-600 md:text-base">
+        <div className="mt-2 flex items-center justify-center gap-3 text-sm font-semibold italic text-white/95 drop-shadow-[0_2px_4px_rgba(8,22,66,0.7)] md:text-base">
+          <span className="hidden h-[2px] w-14 rounded-full bg-gradient-to-r from-transparent to-white/90 sm:block" />
+          <span>
             {prizes.length === 0
               ? 'Hãy vào tab Setup để thêm giải thưởng trước khi ra khơi.'
               : config.raceMode === 'combined'
-              ? 'Tất cả cùng xuất phát — ai chạm đỉnh hải đăng đầu tiên sẽ ôm ngay phần quà danh giá!'
-              : `Chế độ từng giải — chặng tiếp theo: ${currentPrize?.name} (×${currentPrize?.count}).`}
-          </p>
-
-          {/* Bục xem trước phần thưởng Top 3 */}
-          {podiumOrder.length > 0 && (
-            <div className="mt-6 flex w-full flex-wrap items-end justify-center gap-4 md:gap-6">
-              {podiumOrder.map((p) => {
-                const rank = prizes.indexOf(p) + 1;
-                const isFirst = rank === 1;
-                const isSecond = rank === 2;
-                const bg = isFirst
-                  ? 'border-yellow-500 bg-yellow-50'
-                  : isSecond
-                  ? 'border-emerald-500 bg-emerald-50'
-                  : 'border-orange-500 bg-orange-50';
-                const color = isFirst ? '#ff5d8f' : isSecond ? '#16a34a' : '#f97316';
-                const medal = isFirst ? '🥇' : isSecond ? '🥈' : '🥉';
-                return (
-                  <div
-                    key={p.id}
-                    className={`flex flex-col items-center rounded-3xl border-4 p-3 shadow-[5px_5px_0_#1b1340] transition hover:-translate-y-1 ${bg}`}
-                    style={{ width: isFirst ? 210 : 180 }}
-                  >
-                    <div className="rounded-full border-2 border-[#1b1340] bg-white px-2.5 py-0.5 text-xs font-bold">
-                      {medal} {p.name}
-                    </div>
-                    <PrizeHugger gift={p.gift} overall={rank} color={color} size={isFirst ? 116 : 96} />
-                    <div className="mt-1 text-center text-sm font-bold text-[#1b1340]">
-                      {p.icon} {p.gift}
-                    </div>
-                    {p.count > 1 && <div className="text-[11px] font-semibold text-slate-500">×{p.count} người</div>}
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {/* Giải khuyến khích / giải phụ */}
-          {extraPrizes.length > 0 && (
-            <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
-              {extraPrizes.map((p) => (
-                <div
-                  key={p.id}
-                  className="inline-flex items-center gap-1.5 rounded-full border-[3px] border-[#1b1340] bg-white px-3 py-1 text-sm font-bold shadow-[3px_3px_0_#1b1340]"
-                >
-                  <span>{p.icon}</span>
-                  <span>{p.name}</span>
-                  <span className="rounded-full bg-purple-100 px-2 py-0.5 text-xs text-purple-800">×{p.count}</span>
-                  <span className="text-xs font-medium text-slate-500">({p.gift})</span>
-                </div>
-              ))}
-              {extraCount > 0 && (
-                <span className="text-xs font-semibold text-slate-500">· Chỉnh số lượng trong tab Setup</span>
-              )}
-            </div>
-          )}
-
-          {/* Nút hành động chính */}
-          <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-            <button
-              className="btn btn-primary animate-floaty !rounded-3xl !px-10 !py-4 font-display text-xl md:text-2xl"
-              disabled={!canPlay}
-              onClick={onStart}
-            >
-              🚦 BẮT ĐẦU VƯỢT BIỂN
-            </button>
-            <button className="btn btn-yellow !rounded-2xl !px-5 !py-3 text-base" onClick={onOpenQr}>
-              📱 Hiện mã QR tham gia
-            </button>
-            <button className="btn !rounded-2xl !px-5 !py-3 text-base" onClick={() => onOpenSetup('prizes')}>
-              ⚙️ Chỉnh giải & đua
-            </button>
-          </div>
-
-          {poolSize === 0 && (
-            <p className="mt-3 rounded-xl border-2 border-red-400 bg-red-50 px-3 py-1.5 text-sm font-semibold text-red-700">
-              Chưa có thí sinh nào sẵn sàng. Bấm <b>Hiện mã QR tham gia</b> hoặc vào <b>Setup → Tay đua</b> để nạp danh sách!
-            </p>
-          )}
+              ? 'Tất cả cùng xuất phát – ai chạm đỉnh hải đăng đầu tiên sẽ ôm ngay phần quà danh giá!'
+              : `Chế độ từng giải – chặng tiếp theo: ${currentPrize?.name} (×${currentPrize?.count}).`}
+          </span>
+          <span className="hidden h-[2px] w-14 rounded-full bg-gradient-to-l from-transparent to-white/90 sm:block" />
         </div>
-      </section>
+      </div>
+
+      {/* 3 thẻ giải thưởng phát sáng (Nhì - Nhất - Ba) */}
+      {podiumOrder.length > 0 && (
+        <div className="mt-2 flex w-full flex-wrap items-end justify-center gap-5 px-2 md:gap-7">
+          {podiumOrder.map((p) => {
+            const rank = prizes.indexOf(p) + 1;
+            const isFirst = rank === 1;
+            const isSecond = rank === 2;
+            const cardCls = isFirst ? 'prize-card-gold' : isSecond ? 'prize-card-teal' : 'prize-card-coral';
+            const badgeIcon = isFirst ? '🏆' : isSecond ? '💎' : '🥉';
+            const color = isFirst ? '#ff5d8f' : isSecond ? '#16a34a' : '#f97316';
+            return (
+              <div
+                key={p.id}
+                className={`relative flex flex-col items-center rounded-[28px] p-2.5 transition duration-200 hover:-translate-y-1.5 ${cardCls}`}
+                style={{ width: isFirst ? 270 : 235 }}
+              >
+                {/* Vương miện vàng nổi trên Giải Nhất */}
+                {isFirst && (
+                  <div className="pointer-events-none absolute -top-9 left-1/2 -translate-x-1/2 text-5xl drop-shadow-[0_4px_8px_rgba(180,83,9,0.55)] animate-floaty">
+                    👑
+                  </div>
+                )}
+
+                {/* Khung ảnh minh họa */}
+                <div className="relative w-full overflow-hidden rounded-[20px] border-2 border-white/85 bg-white shadow-inner">
+                  {/* Nhãn tên giải trên cùng */}
+                  <div className="absolute left-1/2 top-2.5 z-10 -translate-x-1/2 whitespace-nowrap rounded-full border-2 border-white bg-white/95 px-4 py-0.5 text-sm font-bold text-[#122048] shadow-[0_3px_10px_rgba(8,22,66,0.22)]">
+                    <span className="mr-1">{badgeIcon}</span>
+                    {p.name}
+                  </div>
+
+                  <div className={isFirst ? 'h-[250px] w-full' : 'h-[212px] w-full'}>
+                    <PrizeArt
+                      gift={p.gift}
+                      overall={rank}
+                      color={color}
+                      size={isFirst ? 250 : 212}
+                      className="h-full w-full"
+                    />
+                  </div>
+
+                  {/* Nhãn phần quà phía dưới */}
+                  <div className="absolute bottom-2.5 left-1/2 z-10 flex max-w-[92%] -translate-x-1/2 items-center gap-1.5 whitespace-nowrap rounded-full border-2 border-white bg-white/95 px-3.5 py-1 text-sm font-bold text-[#122048] shadow-[0_4px_12px_rgba(8,22,66,0.28)]">
+                    <span>{p.icon}</span>
+                    <span className="truncate">{p.gift}</span>
+                    {p.count > 1 && (
+                      <span className="rounded-full bg-amber-100 px-1.5 text-[11px] font-bold text-amber-800">
+                        ×{p.count}
+                      </span>
+                    )}
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Dải giải Khuyến Khích & nút Setup */}
+      {extraPrizes.length > 0 && (
+        <div className="glass-bar mt-1 inline-flex flex-wrap items-center justify-center gap-x-3 gap-y-1.5 px-5 py-2 text-sm font-bold">
+          {extraPrizes.map((p, idx) => (
+            <span key={p.id} className="inline-flex items-center gap-1.5">
+              {idx > 0 && <span className="text-[#122048]/25">|</span>}
+              <span>{p.icon}</span>
+              <span>{p.name}</span>
+              <span className="rounded-full bg-purple-600 px-2 py-0.5 text-xs font-bold text-white shadow-sm">
+                ×{p.count}
+              </span>
+              <span className="text-xs font-medium text-slate-600">({p.gift})</span>
+            </span>
+          ))}
+          <span className="hidden text-[#122048]/25 sm:inline">|</span>
+          <button
+            onClick={() => onOpenSetup('prizes')}
+            className="inline-flex items-center gap-1 text-xs font-bold text-amber-700 hover:underline md:text-sm"
+          >
+            ⭐ Chỉnh số lượng trong tab Setup
+          </button>
+        </div>
+      )}
+
+      {/* Hàng nút hành động chính */}
+      <div className="mt-1 flex flex-wrap items-center justify-center gap-3 pb-3">
+        <button
+          className="btn btn-primary animate-floaty !px-9 !py-3.5 font-display text-xl tracking-wide md:text-2xl"
+          disabled={!canPlay}
+          onClick={onStart}
+        >
+          🚦 BẮT ĐẦU VƯỢT BIỂN
+        </button>
+        <button className="btn btn-yellow !px-6 !py-3 text-base" onClick={onOpenQr}>
+          📱 Hiện mã QR tham gia
+        </button>
+        <button className="btn !px-5 !py-3 text-base" onClick={() => onOpenSetup('prizes')}>
+          ⚙️ Chỉnh giải & đua
+        </button>
+      </div>
+
+      {poolSize === 0 && (
+        <p className="rounded-full border-2 border-red-300 bg-white/95 px-4 py-1.5 text-sm font-bold text-red-700 shadow-lg">
+          Chưa có thí sinh nào sẵn sàng. Bấm <b>Hiện mã QR tham gia</b> hoặc vào <b>Setup → Tay đua</b> để nạp danh sách!
+        </p>
+      )}
     </div>
   );
 }
