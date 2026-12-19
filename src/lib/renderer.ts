@@ -395,37 +395,160 @@ function drawVehicle(ctx: CanvasRenderingContext2D, r: Racer, x: number, y: numb
     ctx.lineTo(-1, -22);
     ctx.fill();
   } else if (r.kind === 'speed') {
-    const bob = Math.sin(clock * 5 + r.lane) * 1.5;
-    ctx.translate(0, bob - (r.speed > 0 ? 2 : 0));
-    ctx.fillStyle = r.color;
+    // Ca nô du thuyền thể thao sang xịn (thân màu riêng, mui trắng, kính tối phản chiếu, phao cam & lan can mũi)
+    const bob = Math.sin(clock * 5 + r.lane) * 1.4;
+    const moving = r.speed > 0;
+    ctx.translate(0, bob - (moving ? 1.5 : 0));
+    if (moving) ctx.rotate(-0.045);
+
+    // Bọt nước trắng xóa phía đuôi & dọc mạn thuyền
+    if (moving) {
+      const sp = Math.sin(clock * 14 + r.lane) * 2;
+      ctx.fillStyle = 'rgba(224,242,254,0.85)';
+      ctx.beginPath();
+      ctx.ellipse(-28, 12, 17 + sp * 0.6, 5, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      ctx.beginPath();
+      ctx.ellipse(-20, 12.5, 16, 3.8, -0.05, 0, Math.PI * 2);
+      ctx.ellipse(2, 13.5, 18, 2.6, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(-40 - sp * 0.5, 9, 2.4, 0, Math.PI * 2);
+      ctx.arc(-36, 6 + sp * 0.3, 1.9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Ăng-ten & radar nhỏ trên nóc cabin
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1.2;
     ctx.beginPath();
-    ctx.moveTo(-24, -2);
-    ctx.lineTo(18, -2);
-    ctx.quadraticCurveTo(28, 0, 26, 4);
-    ctx.lineTo(18, 14);
-    ctx.lineTo(-22, 14);
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = 'rgba(0,0,0,.6)';
-    ctx.lineWidth = 1.5;
+    ctx.moveTo(-12, -8);
+    ctx.lineTo(-18, -22);
+    ctx.moveTo(-6, -15);
+    ctx.lineTo(-7, -21);
     ctx.stroke();
     ctx.fillStyle = '#fff';
-    ctx.fillRect(-22, 6, 42, 3);
-    ctx.fillStyle = '#bae6fd';
+    ctx.strokeStyle = '#475569';
+    ctx.lineWidth = 1;
+    rr(ctx, -11, -18, 9, 3.5, 1.5);
+    ctx.fill();
+    ctx.stroke();
+
+    // Boong trắng trên & phần mui khí động học
+    ctx.fillStyle = '#f8fafc';
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.4;
     ctx.beginPath();
-    ctx.moveTo(-6, -2);
-    ctx.lineTo(2, -12);
-    ctx.lineTo(12, -12);
-    ctx.lineTo(14, -2);
+    ctx.moveTo(-29, 2);
+    ctx.lineTo(-27, -3);
+    ctx.lineTo(-14, -4);
+    ctx.quadraticCurveTo(-8, -14, 1, -14);
+    ctx.lineTo(13, -12);
+    ctx.quadraticCurveTo(21, -7, 25, -2);
+    ctx.lineTo(31, -1);
+    ctx.lineTo(29, 4);
+    ctx.lineTo(-28, 5);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
+
+    // Đường viền màu đồng bộ trên nóc cabin
+    ctx.strokeStyle = r.color;
+    ctx.lineWidth = 2.4;
     ctx.beginPath();
-    ctx.arc(-1, -8, 4, 0, Math.PI * 2);
-    ctx.fillStyle = '#fcd9b6';
+    ctx.moveTo(-11, -11.5);
+    ctx.quadraticCurveTo(-2, -14.5, 8, -12.5);
+    ctx.stroke();
+
+    // Kính chắn gió & cửa sổ bên tối màu có vệt phản chiếu
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.moveTo(-9, -4);
+    ctx.lineTo(-4, -10.5);
+    ctx.lineTo(7, -10);
+    ctx.quadraticCurveTo(13, -7, 15, -3);
+    ctx.closePath();
     ctx.fill();
-    ctx.fillStyle = '#374151';
-    ctx.fillRect(-27, 0, 5, 8);
+    ctx.fillStyle = 'rgba(186,230,253,0.68)';
+    ctx.beginPath();
+    ctx.moveTo(-3, -9.8);
+    ctx.lineTo(2, -9.8);
+    ctx.lineTo(-1, -4);
+    ctx.lineTo(-5.5, -4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(6.5, -9.2);
+    ctx.lineTo(10.5, -7.2);
+    ctx.lineTo(12, -3.5);
+    ctx.lineTo(7.5, -3.6);
+    ctx.closePath();
+    ctx.fill();
+
+    // Thân dưới sơn màu riêng của từng tay đua
+    ctx.fillStyle = r.color;
+    ctx.strokeStyle = '#0f172a';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-29, 4);
+    ctx.lineTo(31, 0);
+    ctx.quadraticCurveTo(28, 10, 18, 13.5);
+    ctx.lineTo(-26, 12.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // Bóng chìm đáy mạn thuyền tạo khối 3D
+    ctx.fillStyle = 'rgba(15,23,42,0.34)';
+    ctx.beginPath();
+    ctx.moveTo(-27, 9);
+    ctx.lineTo(24, 7.5);
+    ctx.quadraticCurveTo(21, 12, 16, 13.5);
+    ctx.lineTo(-26, 12.5);
+    ctx.closePath();
+    ctx.fill();
+
+    // Dải trắng mảnh ngăn cách boong & thân + cửa sổ mạn thuyền
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-29, 3.8);
+    ctx.lineTo(30.5, 0.2);
+    ctx.stroke();
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.ellipse(2, 5.6, 4.2, 1.3, -0.05, 0, Math.PI * 2);
+    ctx.ellipse(11, 4.9, 2.8, 1.1, -0.05, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Lan can inox phía mũi
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.moveTo(14, -4);
+    ctx.lineTo(28, -5.5);
+    ctx.lineTo(30, -1);
+    ctx.moveTo(19, -4.5);
+    ctx.lineTo(19, -1);
+    ctx.moveTo(24.5, -5);
+    ctx.lineTo(24.5, -1);
+    ctx.stroke();
+
+    // Phao cứu sinh cam trắng đặc trưng ở mạn sau
+    ctx.save();
+    ctx.lineWidth = 2.6;
+    ctx.strokeStyle = '#f97316';
+    ctx.beginPath();
+    ctx.arc(-20, 4.5, 3.7, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = '#fff';
+    for (let a = 0; a < 4; a++) {
+      ctx.beginPath();
+      ctx.arc(-20, 4.5, 3.7, a * (Math.PI / 2) + 0.25, a * (Math.PI / 2) + 0.65);
+      ctx.stroke();
+    }
+    ctx.restore();
   }
   ctx.restore();
 }
