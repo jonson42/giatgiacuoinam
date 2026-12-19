@@ -30,6 +30,7 @@ export const DURATIONS: Record<DurationKey, { label: string; sec: number; icon: 
 };
 
 export const THEMES: Record<Theme, { label: string; icon: string }> = {
+  swim: { label: 'Người bơi', icon: '🏊' },
   sail: { label: 'Thuyền buồm', icon: '⛵' },
   speed: { label: 'Ca nô', icon: '🚤' },
   random: { label: 'Sinh vật biển (emoji)', icon: '🐙' },
@@ -43,7 +44,7 @@ export const DEFAULT_PRIZES: Prize[] = [
 ];
 
 export const DEFAULT_CONFIG: Config = {
-  theme: 'sail',
+  theme: 'swim',
   duration: 'medium',
   startCount: 0,
   excludeWinners: true,

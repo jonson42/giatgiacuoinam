@@ -1,6 +1,6 @@
 import type { Entry, RankRow, Theme } from '../types';
 
-export type Kind = 'sail' | 'speed' | 'emoji';
+export type Kind = 'swim' | 'sail' | 'speed' | 'emoji';
 
 /** Hết biển (p < SEA_END), sau đó là bãi cát rồi leo cầu thang hải đăng (p > CLIMB_START) */
 export const SEA_END = 0.72;
@@ -89,7 +89,7 @@ export class RaceEngine {
     this.racers = shuffle(entries).map((e, i) => ({
       ...e,
       color: `hsl(${Math.round((i * 137.508) % 360)}, 85%, 52%)`,
-      kind: theme === 'random' ? 'emoji' : theme === 'speed' ? 'speed' : 'sail',
+      kind: theme === 'random' ? 'emoji' : theme === 'speed' ? 'speed' : theme === 'swim' ? 'swim' : 'sail',
       emoji: theme === 'random' ? pick(EMOJIS) : '',
       lane: i % this.lanes,
       stack: Math.floor(i / this.lanes),
@@ -136,7 +136,9 @@ export class RaceEngine {
     } else {
       const sea = r.p < SEA_END;
       this.emit('turbo', r, pick(sea
-        ? [`${r.code} gió thuận căng buồm, vượt mặt đối thủ! 💨`, `${r.code} nổ máy hết công suất, nước bắn tung tóe! 🌊`, `${r.code} nhấn nitro bứt tốc! 🚀`, `${r.code} lướt sóng như bay! 🏄`]
+        ? r.kind === 'swim'
+          ? [`${r.code} quạt tay như cánh quạt trực thăng! 🏊💨`, `${r.code} được cá heo đẩy đi cực nhanh! 🐬`, `${r.code} sải tay thần tốc, bọt tung trắng xóa! 🌊`, `${r.code} bơi ếch hóa bơi bướm, vượt mặt đối thủ! 🔥`]
+          : [`${r.code} gió thuận căng buồm, vượt mặt đối thủ! 💨`, `${r.code} nổ máy hết công suất, nước bắn tung tóe! 🌊`, `${r.code} nhấn nitro bứt tốc! 🚀`, `${r.code} lướt sóng như bay! 🏄`]
         : [`${r.code} leo cầu thang như bay! 🔥`, `${r.code} phóng vèo vèo lên đỉnh! 💨`, `${r.code} bật Turbo, bậc thang bốc khói! 🔥`]));
     }
   }
@@ -148,10 +150,10 @@ export class RaceEngine {
     r.draftT = 0;
     r.cool = 2.5;
     const msgs: Record<string, string> = {
-      '🌊': `${r.code} bị sóng lớn đánh dạt! 🌊`,
-      '🦈': `${r.code} gặp cá mập, quay xe gấp! 🦈`,
-      '⚓': `${r.code} mắc neo giữa biển! ⚓`,
-      '😴': `${r.code} ngủ gật giữa đường đua... 😴`,
+      '🌊': r.kind === 'swim' ? `${r.code} sặc nước biển, khụ khụ! 🌊` : `${r.code} bị sóng lớn đánh dạt! 🌊`,
+      '🦈': r.kind === 'swim' ? `${r.code} thấy cá mập, đứng hình mất 5s! 🦈` : `${r.code} gặp cá mập, quay xe gấp! 🦈`,
+      '⚓': r.kind === 'swim' ? `${r.code} bị chuột rút chân phải! 😖` : `${r.code} mắc neo giữa biển! ⚓`,
+      '😴': r.kind === 'swim' ? `${r.code} nằm ngửa thả nổi ngủ gật... 😴` : `${r.code} ngủ gật giữa đường đua... 😴`,
       '🍌': `${r.code} trượt vỏ chuối trên bậc thang! 🍌`,
       '😵': `${r.code} choáng váng, hụt chân! 😵`,
       '🥵': `${r.code} hết hơi, thở dốc... 🥵`,

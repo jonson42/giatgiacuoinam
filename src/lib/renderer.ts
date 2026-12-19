@@ -12,6 +12,106 @@ interface Particle {
   kind: 'fire' | 'smoke' | 'foam';
 }
 
+interface Dolphin {
+  p: number; // vị trí thế giới 0..SEA_END
+  vp: number; // vận tốc thế giới / s (âm = bơi sang trái, dương = bơi sang phải)
+  baseY: number; // tỷ lệ dọc trong trackH (0.1..0.9)
+  age: number;
+  dur: number;
+  amp: number; // độ cao nhảy (px)
+  scale: number; // kích thước (0.65 cá heo con, 1.0 cá heo lớn)
+  splashedOut: boolean;
+  splashedIn: boolean;
+}
+
+/** Vẽ cá heo vui nhộn, hướng sang phải, tâm (0,0) */
+function drawDolphin(ctx: CanvasRenderingContext2D, x: number, y: number, angle: number, dir: 1 | -1, scale: number, clock: number) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(dir * scale, scale);
+  ctx.rotate(angle);
+
+  const wag = Math.sin(clock * 14) * 3;
+  // vây đuôi
+  ctx.fillStyle = '#0284c7';
+  ctx.strokeStyle = '#0c4a6e';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(-24, wag * 0.4);
+  ctx.quadraticCurveTo(-36, -12 + wag, -40, -14 + wag);
+  ctx.quadraticCurveTo(-32, 0 + wag * 0.5, -40, 12 + wag);
+  ctx.quadraticCurveTo(-34, 9 + wag, -24, wag * 0.4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // vây lưng
+  ctx.fillStyle = '#0369a1';
+  ctx.beginPath();
+  ctx.moveTo(-6, -8);
+  ctx.quadraticCurveTo(-2, -24, -12, -21);
+  ctx.quadraticCurveTo(-11, -12, -16, -6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // thân cong mượt
+  ctx.fillStyle = '#38bdf8';
+  ctx.beginPath();
+  ctx.moveTo(30, 3);
+  ctx.quadraticCurveTo(22, -11, 2, -11);
+  ctx.quadraticCurveTo(-18, -10, -28, wag * 0.4);
+  ctx.quadraticCurveTo(-16, 10, 4, 10);
+  ctx.quadraticCurveTo(18, 10, 26, 5);
+  ctx.lineTo(31, 4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // bụng sáng
+  ctx.fillStyle = '#e0f2fe';
+  ctx.beginPath();
+  ctx.moveTo(26, 5);
+  ctx.quadraticCurveTo(10, 12, -12, 6);
+  ctx.quadraticCurveTo(2, 3, 24, 3);
+  ctx.closePath();
+  ctx.fill();
+
+  // vây ngực
+  ctx.fillStyle = '#0284c7';
+  ctx.beginPath();
+  ctx.moveTo(4, 6);
+  ctx.quadraticCurveTo(-2, 18, -9, 17);
+  ctx.quadraticCurveTo(-4, 11, -2, 6);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // mắt & nụ cười
+  ctx.fillStyle = '#0f172a';
+  ctx.beginPath();
+  ctx.arc(17, -2, 2.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#fff';
+  ctx.beginPath();
+  ctx.arc(17.8, -2.7, 0.9, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#0c4a6e';
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(20, 4);
+  ctx.quadraticCurveTo(25, 5, 29, 3.5);
+  ctx.stroke();
+
+  // má hồng dễ thương
+  ctx.fillStyle = 'rgba(251, 113, 133, 0.55)';
+  ctx.beginPath();
+  ctx.ellipse(13, 2, 2.6, 1.4, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+}
+
 const EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const hash = (n: number) => {
@@ -53,9 +153,9 @@ function drawVehicle(ctx: CanvasRenderingContext2D, r: Racer, x: number, y: numb
     ctx.fillStyle = '#000';
     ctx.fillText(r.emoji, 0, 2);
   } else if (climbing) {
-    // người leo cầu thang
+    // người leo cầu thang (nếu là theme người bơi thì giữ mũ bơi & kính bơi cho liền mạch)
     const sw = Math.sin(r.phase * 0.25);
-    ctx.strokeStyle = '#1e3a8a';
+    ctx.strokeStyle = r.kind === 'swim' ? '#fcd9b6' : '#1e3a8a';
     ctx.lineWidth = 5;
     ctx.beginPath();
     ctx.moveTo(-2, -4);
@@ -83,11 +183,165 @@ function drawVehicle(ctx: CanvasRenderingContext2D, r: Racer, x: number, y: numb
     ctx.fill();
     ctx.beginPath();
     ctx.arc(5, -25, 6.5, Math.PI, Math.PI * 2);
-    ctx.fillStyle = '#facc15';
+    ctx.fillStyle = r.kind === 'swim' ? r.color : '#facc15';
     ctx.fill();
     ctx.strokeStyle = '#111';
     ctx.lineWidth = 1;
     ctx.stroke();
+    if (r.kind === 'swim') {
+      // kính bơi sáng màu
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(4, -25, 7, 3.5);
+      ctx.strokeStyle = '#111';
+      ctx.lineWidth = 1;
+      ctx.strokeRect(4, -25, 7, 3.5);
+    }
+  } else if (r.kind === 'swim') {
+    // Người bơi tự do vui nhộn (quạt tay, đập chân, mũ bơi & kính bơi)
+    const fast = r.turboT > 0 ? 2.4 : r.stallT > 0 ? 0.2 : 1;
+    const stroke = (r.phase * 0.28 + clock * 4 * fast) * (r.stallT > 0 ? 0.5 : 1);
+    const kick = Math.sin(clock * 18 * fast + r.lane * 2);
+    const bob = Math.sin(clock * 5 + r.lane) * 1.8;
+    ctx.translate(0, bob);
+
+    // gợn nước phía sau
+    ctx.strokeStyle = 'rgba(255,255,255,.75)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(-20, 4 + kick * 2, 5, Math.PI * 0.7, Math.PI * 1.4);
+    ctx.stroke();
+
+    // chân đập nước phía sau
+    ctx.strokeStyle = '#fcd9b6';
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(-6, 3);
+    ctx.lineTo(-22, 3 + kick * 6);
+    ctx.moveTo(-6, 5);
+    ctx.lineTo(-21, 5 - kick * 6);
+    ctx.stroke();
+    // bàn chân
+    ctx.fillStyle = '#fcd9b6';
+    ctx.beginPath();
+    ctx.arc(-23, 3 + kick * 6, 2.8, 0, Math.PI * 2);
+    ctx.arc(-22, 5 - kick * 6, 2.8, 0, Math.PI * 2);
+    ctx.fill();
+
+    // tay sau vung trong nước
+    const aBack = stroke + Math.PI;
+    ctx.strokeStyle = '#f5c396';
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(4, 1);
+    ctx.lineTo(4 + Math.cos(aBack) * 15, 1 + Math.sin(aBack) * 10);
+    ctx.stroke();
+
+    // thân áo bơi màu riêng
+    ctx.fillStyle = r.color;
+    ctx.strokeStyle = '#1b1340';
+    ctx.lineWidth = 1.6;
+    rr(ctx, -12, -4, 24, 12, 6);
+    ctx.fill();
+    ctx.stroke();
+    // sọc trắng thể thao
+    ctx.fillStyle = 'rgba(255,255,255,.7)';
+    ctx.fillRect(-5, -3, 4, 10);
+
+    // mặt nước che nửa dưới thân
+    ctx.strokeStyle = 'rgba(224,242,254,.9)';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(-16, 8);
+    ctx.quadraticCurveTo(-4, 5, 8, 8);
+    ctx.quadraticCurveTo(18, 10, 26, 7);
+    ctx.stroke();
+
+    // đầu
+    ctx.fillStyle = '#fcd9b6';
+    ctx.strokeStyle = '#1b1340';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(14, -4, 9.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // mũ bơi màu riêng
+    ctx.fillStyle = r.color;
+    ctx.beginPath();
+    ctx.arc(14, -6, 9.8, Math.PI * 0.92, Math.PI * 2.08);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // kính bơi to ngộ nghĩnh
+    ctx.fillStyle = '#7dd3fc';
+    ctx.strokeStyle = '#1b1340';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.ellipse(19.5, -4.5, 4.2, 3.6, 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    if (r.stallT > 0) {
+      // mắt hoảng hốt ><
+      ctx.strokeStyle = '#1b1340';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(18, -6);
+      ctx.lineTo(21, -3);
+      ctx.moveTo(21, -6);
+      ctx.lineTo(18, -3);
+      ctx.stroke();
+    } else {
+      // mắt long lanh quyết tâm
+      ctx.fillStyle = '#1b1340';
+      ctx.beginPath();
+      ctx.arc(20.6, -4.5, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.arc(21.1, -5.1, 0.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // miệng cười / há hốc khi thở dốc
+    ctx.strokeStyle = '#7c2d12';
+    ctx.lineWidth = 1.4;
+    if (r.stallT > 0) {
+      ctx.beginPath();
+      ctx.arc(18.5, 1, 2, 0, Math.PI * 2);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.arc(18.5, -0.5, 2.5, 0.1, Math.PI * 0.85);
+      ctx.stroke();
+    }
+
+    // tay trước quạt vòng cung trên mặt nước
+    const aFront = stroke;
+    const handX = 6 + Math.cos(aFront) * 16;
+    const handY = -1 + Math.sin(aFront) * 13;
+    ctx.strokeStyle = '#fcd9b6';
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(5, 0);
+    ctx.lineTo(handX, handY);
+    ctx.stroke();
+    ctx.fillStyle = '#fcd9b6';
+    ctx.strokeStyle = '#1b1340';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.arc(handX, handY, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // giọt nước bắn khi tay quạt xuống
+    if (Math.sin(aFront) > 0.55) {
+      ctx.fillStyle = '#e0f2fe';
+      ctx.beginPath();
+      ctx.arc(handX + 4, handY - 4, 2.2, 0, Math.PI * 2);
+      ctx.arc(handX - 3, handY - 5, 1.8, 0, Math.PI * 2);
+      ctx.fill();
+    }
   } else if (r.kind === 'sail') {
     const bob = Math.sin(clock * 3 + r.lane) * 1.5;
     ctx.translate(0, bob);
@@ -163,12 +417,50 @@ export class RaceRenderer {
   camLeft = -0.08;
   span = 0.3;
   private particles: Particle[] = [];
+  private dolphins: Dolphin[] = [];
+  private nextDolphin = 1.1;
   private clock = 0;
 
   reset() {
     this.camLeft = -0.08;
     this.span = 0.3;
     this.particles = [];
+    this.dolphins = [];
+    this.nextDolphin = 1.1;
+  }
+
+  private spawnDolphins(seaCenterP: number) {
+    const dir: 1 | -1 = Math.random() < 0.65 ? 1 : -1;
+    const startP = clamp(seaCenterP + (Math.random() - 0.5) * 0.14 - dir * 0.04, 0.03, SEA_END - 0.1);
+    const baseY = 0.18 + Math.random() * 0.62;
+    const dur = 2.0 + Math.random() * 1.1;
+    const vp = dir * (0.035 + Math.random() * 0.02);
+    const amp = 48 + Math.random() * 28;
+    this.dolphins.push({
+      p: startP,
+      vp,
+      baseY,
+      age: 0,
+      dur,
+      amp,
+      scale: 0.95 + Math.random() * 0.2,
+      splashedOut: false,
+      splashedIn: false,
+    });
+    // Lâu lâu có 1 cặp cá heo bơi cùng nhau cho vui mắt
+    if (Math.random() < 0.45) {
+      this.dolphins.push({
+        p: clamp(startP - dir * 0.022, 0.02, SEA_END - 0.1),
+        vp,
+        baseY: clamp(baseY + 0.08, 0.18, 0.88),
+        age: -0.25,
+        dur,
+        amp: amp * 0.82,
+        scale: 0.66,
+        splashedOut: false,
+        splashedIn: false,
+      });
+    }
   }
 
   draw(ctx: CanvasRenderingContext2D, w: number, h: number, engine: RaceEngine | null, dt: number, racing: boolean) {
@@ -458,6 +750,87 @@ export class RaceRenderer {
     this.line(ctx, X(1), top, trackH, 12);
 
     if (!engine) return;
+
+    // ----- Cá heo thi thoảng nhảy qua mặt biển -----
+    this.nextDolphin -= dt;
+    if (this.nextDolphin <= 0) {
+      const seaVisible = this.camLeft < SEA_END - 0.06;
+      if (seaVisible && this.dolphins.length < 4) {
+        const viewLeft = Math.max(0.02, this.camLeft);
+        const viewRight = Math.min(SEA_END - 0.06, this.camLeft + this.span);
+        if (viewRight > viewLeft) this.spawnDolphins((viewLeft + viewRight) / 2);
+      }
+      this.nextDolphin = 3.2 + Math.random() * 2.6;
+    }
+
+    const activeDolphins: Dolphin[] = [];
+    for (const d of this.dolphins) {
+      d.age += dt;
+      if (d.age > d.dur) continue;
+      activeDolphins.push(d);
+      if (d.age < 0) continue;
+      d.p += d.vp * dt;
+      if (d.p < 0 || d.p >= SEA_END - 0.015) continue;
+      const t = d.age / d.dur; // 0..1
+      const waterY = top + d.baseY * trackH;
+      const dx = X(d.p);
+      if (dx < -100 || dx > w + 100) continue;
+
+      // bóng cá heo dưới nước
+      ctx.fillStyle = 'rgba(3,105,161,.28)';
+      ctx.beginPath();
+      ctx.ellipse(dx, waterY + 6, 22 * d.scale, 5 * d.scale, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      // nhảy theo parabol
+      const arc = Math.sin(t * Math.PI);
+      const dy = waterY - arc * d.amp;
+      // góc chúc mũi lên khi bật, chúi xuống khi lao vào nước
+      const slope = Math.cos(t * Math.PI);
+      const angle = -slope * 0.62;
+      const dir: 1 | -1 = d.vp >= 0 ? 1 : -1;
+
+      // bắn bọt nước lúc nhảy lên & đáp xuống
+      if (t > 0.04 && !d.splashedOut) {
+        d.splashedOut = true;
+        for (let k = 0; k < 8; k++) {
+          this.particles.push({
+            x: d.p,
+            y: waterY,
+            vx: (Math.random() - 0.5) * 0.025,
+            vy: -40 - Math.random() * 60,
+            life: 0,
+            max: 0.45 + Math.random() * 0.25,
+            size: 3.5 + Math.random() * 3.5,
+            color: k % 2 ? '#fff' : '#bae6fd',
+            kind: 'foam',
+          });
+        }
+      }
+      if (t > 0.9 && !d.splashedIn) {
+        d.splashedIn = true;
+        for (let k = 0; k < 9; k++) {
+          this.particles.push({
+            x: d.p,
+            y: waterY,
+            vx: (Math.random() - 0.5) * 0.03,
+            vy: -45 - Math.random() * 70,
+            life: 0,
+            max: 0.5 + Math.random() * 0.25,
+            size: 4 + Math.random() * 4,
+            color: k % 2 ? '#fff' : '#e0f2fe',
+            kind: 'foam',
+          });
+        }
+      }
+
+      // mờ nhẹ sát lúc chui lên / lặn xuống
+      ctx.save();
+      ctx.globalAlpha = clamp(arc * 4.5, 0, 1);
+      drawDolphin(ctx, dx, dy, angle, dir, d.scale, clock);
+      ctx.restore();
+    }
+    this.dolphins = activeDolphins;
 
     // ----- Phương tiện -----
     const n = engine.racers.length;
