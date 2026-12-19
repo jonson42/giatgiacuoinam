@@ -33,13 +33,26 @@ interface Props {
   setMuted: (m: boolean) => void;
   onSave: (r: RaceRecord) => void;
   onDelete: (id: string) => void;
-  onAbsent: (id: string, code: string) => void;
   onExit: (tab?: 'lobby' | 'setup' | 'history') => void;
   onBroadcast?: (phase: 'lobby' | 'countdown' | 'racing' | 'finished', winners?: WinnerSummary[]) => void;
 }
 
+function codeSizeCls(code: string, isFirst = false): string {
+  const len = code.length;
+  if (isFirst) {
+    if (len <= 8) return 'text-3xl';
+    if (len <= 13) return 'text-xl';
+    if (len <= 18) return 'text-base';
+    return 'text-sm';
+  }
+  if (len <= 8) return 'text-2xl';
+  if (len <= 13) return 'text-lg';
+  if (len <= 18) return 'text-sm';
+  return 'text-xs';
+}
+
 export default function RaceScreen(props: Props) {
-  const { pool, prizes, config, setConfig, history, muted, setMuted, onDelete, onAbsent, onExit } = props;
+  const { pool, prizes, config, setConfig, history, muted, setMuted, onDelete, onExit } = props;
   const prize = prizes.find((p) => p.id === config.currentPrizeId) ?? prizes[0];
   // Các hạng giải của chặng này: gộp (giải chưa bốc) hoặc từng giải một
   const tiers = useMemo<Prize[]>(() => {
@@ -480,32 +493,33 @@ export default function RaceScreen(props: Props) {
         </button>
       )}
       {phase === 'finished' && rec && overlay && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-auto bg-black/75 p-4">
-          <div className="relative z-[70] flex max-h-full w-full max-w-6xl flex-col items-center gap-4 text-center">
-            <div className="animate-pop font-display text-3xl text-yellow-300 drop-shadow-[4px_4px_0_#000] md:text-5xl">
+        <div className="fixed inset-0 z-50 flex items-center justify-center overflow-auto bg-[#061844]/80 p-3 backdrop-blur-sm">
+          <div className="relative z-[70] flex max-h-full w-full max-w-6xl flex-col items-center gap-3 text-center">
+            <div className="animate-pop font-display text-2xl text-yellow-300 drop-shadow-[4px_4px_0_#102458] md:text-4xl">
               🗼 VINH DANH ĐỈNH HẢI ĐĂNG 🎉
             </div>
-            <div className="scroll-thin flex w-full flex-col items-center gap-4 overflow-auto p-1">
-              {/* Bục Top 3 (hiển thị nổi bật: #2 - #1 - #3) */}
+            <div className="scroll-thin flex w-full flex-col items-center gap-3 overflow-auto px-2 pb-1 pt-9">
+              {/* Bục Top 3: luôn đảm bảo #1 cao nhất > #2 > #3 */}
               {rec.tiers.length > 1 && awards.length > 0 && (() => {
                 const top3 = awards.slice(0, 3);
                 const podiumOrder = top3.length >= 3 ? [top3[1], top3[0], top3[2]] : top3;
                 const colors = ['#ff5d8f', '#16a34a', '#f97316'];
                 return (
-                  <div className="flex flex-wrap items-end justify-center gap-4 pt-2">
+                  <div className="flex flex-wrap items-end justify-center gap-4">
                     {podiumOrder.map((a) => {
                       const isFirst = a.overall === 1;
                       const isSecond = a.overall === 2;
-                      const medal = a.overall === 1 ? '🥇' : a.overall === 2 ? '🥈' : '🥉';
+                      const medal = isFirst ? '🥇' : isSecond ? '🥈' : '🥉';
                       const cardCls = isFirst ? 'prize-card-gold' : isSecond ? 'prize-card-teal' : 'prize-card-coral';
+                      const imgH = isFirst ? 176 : isSecond ? 146 : 120;
+                      const cardW = isFirst ? 268 : isSecond ? 240 : 228;
                       return (
                         <div
                           key={a.row.code}
-                          className={`animate-pop relative flex flex-col items-center rounded-[28px] p-3 text-[#122048] ${cardCls}`}
+                          className={`animate-pop relative flex flex-col items-center overflow-visible rounded-[26px] p-2.5 text-[#122048] ${cardCls}`}
                           style={{
-                            animationDelay: `${(a.overall - 1) * 0.2}s`,
-                            width: isFirst ? 280 : 240,
-                            transform: isFirst ? 'translateY(-10px)' : undefined,
+                            animationDelay: `${(a.overall - 1) * 0.18}s`,
+                            width: cardW,
                           }}
                         >
                           {isFirst && (
@@ -513,34 +527,49 @@ export default function RaceScreen(props: Props) {
                               👑
                             </div>
                           )}
-                          <div className="mb-2 flex items-center gap-1 rounded-full border-2 border-white bg-white/95 px-3 py-0.5 text-sm font-bold shadow">
+                          <div className="mb-1.5 flex items-center gap-1 rounded-full border-2 border-white bg-white/95 px-3 py-0.5 text-xs font-bold shadow md:text-sm">
                             <span>{medal}</span>
                             <span>{a.tier.name}</span>
                           </div>
-                          <div className={`w-full overflow-hidden rounded-[20px] border-2 border-white bg-white shadow-inner ${isFirst ? 'h-[210px]' : 'h-[175px]'}`}>
+                          <div
+                            className="w-full overflow-hidden rounded-[18px] border-2 border-white bg-white shadow-inner"
+                            style={{ height: imgH }}
+                          >
                             <PrizeArt
                               gift={a.tier.gift}
                               overall={a.overall}
                               color={colors[a.overall - 1] ?? '#3b82f6'}
-                              size={isFirst ? 210 : 175}
+                              size={imgH}
                               className="h-full w-full"
                             />
                           </div>
-                          <div className={`mt-2 font-display leading-tight text-pink-600 ${isFirst ? 'text-4xl' : 'text-3xl'}`}>
-                            {a.row.code}
+                          {/* Khối tên/mã chiều cao cố định để #3 không bao giờ cao hơn #2 */}
+                          <div className="mt-1.5 flex h-[64px] w-full min-w-0 flex-col items-center justify-center overflow-hidden px-1">
+                            <div
+                              className={`w-full break-all font-display leading-tight text-pink-600 ${codeSizeCls(a.row.code, isFirst)}`}
+                              title={a.row.code}
+                            >
+                              {a.row.code}
+                            </div>
+                            {a.row.name && (
+                              <div className="mt-0.5 w-full truncate text-xs font-bold text-[#122048]" title={a.row.name}>
+                                {a.row.name}
+                              </div>
+                            )}
+                            {a.row.dept && (
+                              <div className="w-full truncate text-[11px] font-semibold text-slate-600" title={a.row.dept}>
+                                {a.row.dept}
+                              </div>
+                            )}
                           </div>
-                          {a.row.name && <div className={`font-bold ${isFirst ? 'text-xl' : 'text-lg'}`}>{a.row.name}</div>}
-                          {a.row.dept && <div className="text-xs font-semibold text-slate-600">{a.row.dept}</div>}
-                          <div className="mt-1.5 rounded-full border-2 border-white bg-white/95 px-3 py-0.5 text-sm font-bold shadow">
-                            {a.tier.icon} {a.tier.gift}
+                          <div className="mt-1 flex max-w-full items-center gap-1 rounded-full border-2 border-white bg-white/95 px-3 py-0.5 text-xs font-bold shadow md:text-sm">
+                            <span>{a.tier.icon}</span>
+                            <span className="truncate">{a.tier.gift}</span>
                           </div>
-                          <div className="mt-1 text-xs font-semibold text-[#122048]/70">
+                          <div className="mt-1 text-[11px] font-semibold text-[#122048]/75">
                             Hạng {a.overall}
                             {a.row.time != null && ` · ${a.row.time.toFixed(2)}s`}
                           </div>
-                          <button className="btn btn-red mt-2 !py-0.5 text-xs" onClick={() => onAbsent(rec.id, a.row.code)}>
-                            🚫 Vắng mặt – bốc người kế
-                          </button>
                         </div>
                       );
                     })}
@@ -554,14 +583,17 @@ export default function RaceScreen(props: Props) {
                 if (!rest.length) return null;
                 const single = rest.length === 1 && rec.tiers.length === 1;
                 return (
-                  <div className="flex w-full flex-wrap items-stretch justify-center gap-3">
+                  <div className="flex w-full flex-wrap items-stretch justify-center gap-2.5">
                     {rest.map((a, idx) => (
                       <div
                         key={a.row.code}
-                        className="animate-pop flex flex-col items-center rounded-3xl border-4 border-black bg-white p-3 text-[#1b1340] shadow-[6px_6px_0_#000]"
-                        style={{ animationDelay: `${(rec.tiers.length > 1 ? 0.6 : 0) + idx * 0.08}s`, minWidth: single ? 360 : 190 }}
+                        className="animate-pop flex flex-col items-center overflow-hidden rounded-2xl border-2 border-white/90 bg-white/95 p-2.5 text-[#122048] shadow-[0_6px_18px_rgba(4,16,48,0.4)]"
+                        style={{
+                          animationDelay: `${(rec.tiers.length > 1 ? 0.55 : 0) + idx * 0.06}s`,
+                          width: single ? 320 : 184,
+                        }}
                       >
-                        <div className="text-xs font-bold uppercase text-purple-700">
+                        <div className="mb-1 text-[11px] font-extrabold uppercase text-purple-700">
                           {a.tier.icon} {a.tier.name}
                           {a.tier.count > 1 ? ` #${a.tierRank}` : ''}
                         </div>
@@ -569,22 +601,32 @@ export default function RaceScreen(props: Props) {
                           gift={a.tier.gift}
                           overall={a.overall}
                           color={`hsl(${(idx * 57 + 200) % 360}, 75%, 56%)`}
-                          size={single ? 150 : 88}
-                          className="rounded-2xl"
+                          size={single ? 140 : 66}
+                          className="rounded-xl"
                         />
-                        <div className={`font-display text-pink-500 ${single ? 'text-5xl' : 'text-2xl'}`}>{a.row.code}</div>
-                        {a.row.name && <div className={`font-bold ${single ? 'text-2xl' : 'text-sm'}`}>{a.row.name}</div>}
-                        {a.row.dept && <div className="text-xs font-semibold text-slate-500">{a.row.dept}</div>}
-                        <div className="mt-1 rounded-lg bg-purple-50 px-2 py-0.5 text-xs font-semibold text-purple-900">
+                        <div
+                          className={`mt-1 w-full break-all font-display leading-tight text-pink-600 ${codeSizeCls(a.row.code, single)}`}
+                          title={a.row.code}
+                        >
+                          {a.row.code}
+                        </div>
+                        {a.row.name && (
+                          <div className="w-full truncate text-xs font-bold" title={a.row.name}>
+                            {a.row.name}
+                          </div>
+                        )}
+                        {a.row.dept && (
+                          <div className="w-full truncate text-[11px] font-semibold text-slate-500" title={a.row.dept}>
+                            {a.row.dept}
+                          </div>
+                        )}
+                        <div className="mt-1 rounded-full bg-purple-100 px-2 py-0.5 text-[11px] font-semibold text-purple-900">
                           {a.tier.gift}
                         </div>
-                        <div className="mt-0.5 text-[11px] text-slate-500">
+                        <div className="mt-0.5 text-[10px] font-semibold text-slate-500">
                           Hạng {a.overall}
                           {a.row.time != null && ` · ${a.row.time.toFixed(2)}s`}
                         </div>
-                        <button className="btn btn-red mt-2 !py-0.5 text-xs" onClick={() => onAbsent(rec.id, a.row.code)}>
-                          🚫 Vắng mặt – bốc người kế
-                        </button>
                       </div>
                     ))}
                   </div>

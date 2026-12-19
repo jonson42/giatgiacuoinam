@@ -961,7 +961,7 @@ export class RaceRenderer {
 
     // ----- Phương tiện -----
     const n = engine.racers.length;
-    const size = clamp(laneH * 1.05, 16, 56);
+    const size = clamp(laneH * 1.65, 30, 68);
     const showAll = n <= 50 && laneH >= 13;
     const tags = (r: Racer) => showAll || r.place <= 10;
 

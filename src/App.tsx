@@ -198,8 +198,6 @@ function HostApp() {
 
   const saveRecord = (r: RaceRecord) => setHistory((h) => [...h, r]);
   const deleteRecord = (id: string) => setHistory((h) => h.filter((x) => x.id !== id));
-  const markAbsent = (id: string, code: string) =>
-    setHistory((h) => h.map((x) => (x.id === id && !x.absent.includes(code) ? { ...x, absent: [...x.absent, code] } : x)));
 
   const startRace = () => {
     sfx.unlock();
@@ -223,7 +221,6 @@ function HostApp() {
         setMuted={setMuted}
         onSave={saveRecord}
         onDelete={deleteRecord}
-        onAbsent={markAbsent}
         onBroadcast={broadcastState}
         onExit={(target) => {
           setView('home');
